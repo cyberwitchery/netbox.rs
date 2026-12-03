@@ -727,7 +727,7 @@ pub(crate) fn find_resource_path(resources: &[ResourceEntry], name: &str) -> Opt
         .map(|entry| entry.path)
 }
 
-pub(crate) fn resource_path_with_id(path: &str, id: u64) -> String {
+pub(crate) fn resource_path_with_id(path: &str, id: i64) -> String {
     format!("{}/{}/", path.trim_end_matches('/'), id)
 }
 

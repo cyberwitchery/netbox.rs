@@ -330,7 +330,7 @@ impl IpamApi {
     }
 
     /// list available IPs within a prefix.
-    pub async fn available_ips_in_prefix(&self, id: u64) -> Result<Vec<AvailableIp>> {
+    pub async fn available_ips_in_prefix(&self, id: i64) -> Result<Vec<AvailableIp>> {
         self.client
             .get(&format!("ipam/prefixes/{}/available-ips/", id))
             .await
@@ -339,7 +339,7 @@ impl IpamApi {
     /// create IP addresses from the available IPs within a prefix.
     pub async fn create_available_ips_in_prefix<B: Serialize>(
         &self,
-        id: u64,
+        id: i64,
         body: &[B],
     ) -> Result<Vec<IpAddress>> {
         self.client
@@ -348,7 +348,7 @@ impl IpamApi {
     }
 
     /// list available child prefixes within a prefix.
-    pub async fn available_prefixes_in_prefix(&self, id: u64) -> Result<Vec<AvailablePrefix>> {
+    pub async fn available_prefixes_in_prefix(&self, id: i64) -> Result<Vec<AvailablePrefix>> {
         self.client
             .get(&format!("ipam/prefixes/{}/available-prefixes/", id))
             .await
@@ -357,7 +357,7 @@ impl IpamApi {
     /// create prefixes from the available child prefixes within a prefix.
     pub async fn create_available_prefixes_in_prefix<B: Serialize>(
         &self,
-        id: u64,
+        id: i64,
         body: &[B],
     ) -> Result<Vec<Prefix>> {
         self.client
@@ -366,7 +366,7 @@ impl IpamApi {
     }
 
     /// list available IPs within an IP range.
-    pub async fn available_ips_in_range(&self, id: u64) -> Result<Vec<AvailableIp>> {
+    pub async fn available_ips_in_range(&self, id: i64) -> Result<Vec<AvailableIp>> {
         self.client
             .get(&format!("ipam/ip-ranges/{}/available-ips/", id))
             .await
@@ -375,7 +375,7 @@ impl IpamApi {
     /// create IP addresses from the available IPs within an IP range.
     pub async fn create_available_ips_in_range<B: Serialize>(
         &self,
-        id: u64,
+        id: i64,
         body: &[B],
     ) -> Result<Vec<IpAddress>> {
         self.client
@@ -384,7 +384,7 @@ impl IpamApi {
     }
 
     /// list available VLANs within a VLAN group.
-    pub async fn available_vlans_in_group(&self, id: u64) -> Result<Vec<AvailableVlan>> {
+    pub async fn available_vlans_in_group(&self, id: i64) -> Result<Vec<AvailableVlan>> {
         self.client
             .get(&format!("ipam/vlan-groups/{}/available-vlans/", id))
             .await
@@ -393,7 +393,7 @@ impl IpamApi {
     /// create VLANs from the available VLANs within a VLAN group.
     pub async fn create_available_vlans_in_group<B: Serialize>(
         &self,
-        id: u64,
+        id: i64,
         body: &[B],
     ) -> Result<Vec<Vlan>> {
         self.client
@@ -402,7 +402,7 @@ impl IpamApi {
     }
 
     /// list available ASNs within an ASN range.
-    pub async fn available_asns_in_range(&self, id: u64) -> Result<Vec<AvailableAsn>> {
+    pub async fn available_asns_in_range(&self, id: i64) -> Result<Vec<AvailableAsn>> {
         self.client
             .get(&format!("ipam/asn-ranges/{}/available-asns/", id))
             .await
@@ -411,7 +411,7 @@ impl IpamApi {
     /// create ASNs from the available ASNs within an ASN range.
     pub async fn create_available_asns_in_range<B: Serialize>(
         &self,
-        id: u64,
+        id: i64,
         body: &[B],
     ) -> Result<Vec<Asn>> {
         self.client

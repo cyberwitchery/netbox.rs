@@ -20,7 +20,7 @@ pub struct Resource<T> {
 #[derive(Debug, Clone, Serialize)]
 pub struct BulkUpdate<T> {
     /// resource id.
-    pub id: u64,
+    pub id: i64,
     /// update payload to serialize alongside the id.
     #[serde(flatten)]
     pub data: T,
@@ -28,7 +28,7 @@ pub struct BulkUpdate<T> {
 
 impl<T> BulkUpdate<T> {
     /// create a new bulk update entry.
-    pub fn new(id: u64, data: T) -> Self {
+    pub fn new(id: i64, data: T) -> Self {
         Self { id, data }
     }
 }
@@ -37,12 +37,12 @@ impl<T> BulkUpdate<T> {
 #[derive(Debug, Clone, Serialize)]
 pub struct BulkDelete {
     /// resource id.
-    pub id: u64,
+    pub id: i64,
 }
 
 impl BulkDelete {
     /// create a new bulk delete entry.
-    pub fn new(id: u64) -> Self {
+    pub fn new(id: i64) -> Self {
         Self { id }
     }
 }
@@ -92,7 +92,7 @@ where
     }
 
     /// get a resource by id.
-    pub async fn get(&self, id: u64) -> Result<T> {
+    pub async fn get(&self, id: i64) -> Result<T> {
         self.client
             .get(&format!("{}{}/", self.path.as_ref(), id))
             .await
@@ -115,7 +115,7 @@ where
     }
 
     /// update a resource (full update).
-    pub async fn update<B>(&self, id: u64, body: &B) -> Result<T>
+    pub async fn update<B>(&self, id: i64, body: &B) -> Result<T>
     where
         B: Serialize,
     {
@@ -133,7 +133,7 @@ where
     }
 
     /// partially update a resource.
-    pub async fn patch<B>(&self, id: u64, body: &B) -> Result<T>
+    pub async fn patch<B>(&self, id: i64, body: &B) -> Result<T>
     where
         B: Serialize,
     {
@@ -151,7 +151,7 @@ where
     }
 
     /// delete a resource.
-    pub async fn delete(&self, id: u64) -> Result<()> {
+    pub async fn delete(&self, id: i64) -> Result<()> {
         self.client
             .delete(&format!("{}{}/", self.path.as_ref(), id))
             .await
@@ -262,9 +262,10 @@ mod tests {
 
         let page = resource.list(None).await.unwrap();
         assert_eq!(page.count, 1);
-        assert_eq!(page.results[0]["id"], 1);
+        let id = page.results[0]["id"].as_i64().unwrap();
+        assert_eq!(id, 1);
 
-        let item = resource.get(1u64).await.unwrap();
+        let item = resource.get(id).await.unwrap();
         assert_eq!(item["id"], 1);
 
         let created = resource
@@ -274,18 +275,18 @@ mod tests {
         assert_eq!(created["id"], 2);
 
         let updated = resource
-            .update(1u64, &serde_json::json!({"name": "device"}))
+            .update(id, &serde_json::json!({"name": "device"}))
             .await
             .unwrap();
         assert_eq!(updated["updated"], true);
 
         let patched = resource
-            .patch(1u64, &serde_json::json!({"name": "device"}))
+            .patch(id, &serde_json::json!({"name": "device"}))
             .await
             .unwrap();
         assert_eq!(patched["patched"], true);
 
-        resource.delete(1u64).await.unwrap();
+        resource.delete(id).await.unwrap();
     }
 
     #[cfg_attr(miri, ignore)]

@@ -157,7 +157,7 @@ impl CoreApi {
     }
 
     /// sync a data source.
-    pub async fn sync_data_source(&self, id: u64) -> Result<DataSource> {
+    pub async fn sync_data_source(&self, id: i64) -> Result<DataSource> {
         self.client
             .post(&format!("core/data-sources/{}/sync/", id), &())
             .await

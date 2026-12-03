@@ -40,7 +40,7 @@ async fn main() -> Result<()> {
         })
         .await?;
 
-    let tag_id = tag.id.expect("tag id missing from response") as u64;
+    let tag_id = tag.id.expect("tag id missing from response");
     println!("Created tag {} with id {}", tag.slug, tag_id);
 
     client.extras().tags().delete(tag_id).await?;

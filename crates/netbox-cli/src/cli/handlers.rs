@@ -90,7 +90,7 @@ pub(crate) async fn handle_named_lookup(
 pub(crate) async fn handle_branch_action(
     client: &impl ApiClient,
     output: &OutputConfig,
-    id: u64,
+    id: i64,
     action: BranchAction,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let (suffix, body) = match action {

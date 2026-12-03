@@ -806,42 +806,42 @@ impl ExtrasApi {
     }
 
     /// sync a config context from its data source.
-    pub async fn sync_config_context(&self, id: u64) -> Result<ConfigContext> {
+    pub async fn sync_config_context(&self, id: i64) -> Result<ConfigContext> {
         self.client
             .post(&format!("extras/config-contexts/{}/sync/", id), &())
             .await
     }
 
     /// sync a config context profile from its data source.
-    pub async fn sync_config_context_profile(&self, id: u64) -> Result<ConfigContextProfile> {
+    pub async fn sync_config_context_profile(&self, id: i64) -> Result<ConfigContextProfile> {
         self.client
             .post(&format!("extras/config-context-profiles/{}/sync/", id), &())
             .await
     }
 
     /// sync a config template from its data source.
-    pub async fn sync_config_template(&self, id: u64) -> Result<ConfigTemplate> {
+    pub async fn sync_config_template(&self, id: i64) -> Result<ConfigTemplate> {
         self.client
             .post(&format!("extras/config-templates/{}/sync/", id), &())
             .await
     }
 
     /// render a config template.
-    pub async fn render_config_template(&self, id: u64) -> Result<String> {
+    pub async fn render_config_template(&self, id: i64) -> Result<String> {
         self.client
             .post(&format!("extras/config-templates/{}/render/", id), &())
             .await
     }
 
     /// sync an export template from its data source.
-    pub async fn sync_export_template(&self, id: u64) -> Result<ExportTemplate> {
+    pub async fn sync_export_template(&self, id: i64) -> Result<ExportTemplate> {
         self.client
             .post(&format!("extras/export-templates/{}/sync/", id), &())
             .await
     }
 
     /// get choices for a custom field choice set.
-    pub async fn custom_field_choices(&self, id: u64) -> Result<CustomFieldChoiceSet> {
+    pub async fn custom_field_choices(&self, id: i64) -> Result<CustomFieldChoiceSet> {
         self.client
             .get(&format!("extras/custom-field-choice-sets/{}/choices/", id))
             .await
