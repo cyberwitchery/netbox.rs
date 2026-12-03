@@ -33,9 +33,7 @@
 use crate::Client;
 use crate::error::Result;
 use crate::resource::Resource;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use std::collections::HashMap;
+use serde::Serialize;
 
 /// available IP model.
 pub type AvailableIp = crate::models::AvailableIp;
@@ -49,142 +47,6 @@ pub type AvailableVlan = crate::models::AvailableVlan;
 pub type Asn = crate::models::Asn;
 /// VLAN model.
 pub type Vlan = crate::models::Vlan;
-
-/// request for creating a new IP address (id-based references).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CreateIpAddressRequest {
-    /// CIDR address string.
-    pub address: String,
-    /// VRF id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub vrf: Option<i64>,
-    /// tenant id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tenant: Option<i64>,
-    /// status slug.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<String>,
-    /// role slug.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub role: Option<String>,
-    /// assigned object type string.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub assigned_object_type: Option<String>,
-    /// assigned object id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub assigned_object_id: Option<i64>,
-    /// DNS name value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub dns_name: Option<String>,
-    /// description text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    /// tag IDs.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<i64>>,
-}
-
-/// request for updating an IP address (id-based references).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct UpdateIpAddressRequest {
-    /// updated CIDR address string.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub address: Option<String>,
-    /// updated status slug.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<String>,
-    /// updated DNS name value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub dns_name: Option<String>,
-    /// updated description text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-}
-
-/// request for patching fields on an ip address.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PatchIpAddressFieldsRequest {
-    /// custom field values.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub custom_fields: Option<HashMap<String, Value>>,
-    /// tag objects.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<crate::models::NestedTag>>,
-}
-
-/// request for creating a new prefix (id-based references).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CreatePrefixRequest {
-    /// CIDR prefix string.
-    pub prefix: String,
-    /// site id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub site: Option<i64>,
-    /// VRF id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub vrf: Option<i64>,
-    /// tenant id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tenant: Option<i64>,
-    /// VLAN id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub vlan: Option<i64>,
-    /// scope type.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub scope_type: Option<String>,
-    /// scope id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub scope_id: Option<i64>,
-    /// status slug.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<String>,
-    /// role id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub role: Option<i64>,
-    /// pool flag.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub is_pool: Option<bool>,
-    /// description text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    /// tag IDs.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<i64>>,
-}
-
-/// request for updating a prefix (id-based references).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct UpdatePrefixRequest {
-    /// updated CIDR prefix string.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub prefix: Option<String>,
-    /// updated site id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub site: Option<i64>,
-    /// updated scope type.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub scope_type: Option<String>,
-    /// updated scope id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub scope_id: Option<i64>,
-    /// updated status slug.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<String>,
-    /// updated description text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-}
-
-/// request for patching fields on a prefix.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PatchPrefixFieldsRequest {
-    /// custom field values.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub custom_fields: Option<HashMap<String, Value>>,
-    /// tag objects.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<crate::models::NestedTag>>,
-}
 
 /// IP address model.
 pub type IpAddress = crate::models::IpAddress;
@@ -426,7 +288,6 @@ mod tests {
     use crate::test_support::{assert_path, mock_client, test_client};
     use httpmock::prelude::*;
     use serde_json::json;
-    use std::collections::HashMap;
 
     #[test]
     fn ipam_accessors_return_expected_paths() {
@@ -456,41 +317,6 @@ mod tests {
     }
 
     #[test]
-    fn serialize_ipam_requests() {
-        let ip = CreateIpAddressRequest {
-            address: "10.0.0.1/24".to_string(),
-            vrf: None,
-            tenant: None,
-            status: Some("active".to_string()),
-            role: None,
-            assigned_object_type: None,
-            assigned_object_id: None,
-            dns_name: None,
-            description: None,
-            tags: None,
-        };
-        let value = serde_json::to_value(&ip).unwrap();
-        assert_eq!(value, json!({"address": "10.0.0.1/24", "status": "active"}));
-
-        let prefix = CreatePrefixRequest {
-            prefix: "192.168.0.0/24".to_string(),
-            site: None,
-            vrf: None,
-            tenant: None,
-            vlan: None,
-            scope_type: None,
-            scope_id: None,
-            status: None,
-            role: None,
-            is_pool: Some(true),
-            description: None,
-            tags: None,
-        };
-        let value = serde_json::to_value(&prefix).unwrap();
-        assert_eq!(value, json!({"prefix": "192.168.0.0/24", "is_pool": true}));
-    }
-
-    #[test]
     fn ip_address_dns_name_round_trips() {
         for dns_name in ["", "host.example.com"] {
             let body = json!({"id": 1, "address": "10.0.0.1/24", "dns_name": dns_name});
@@ -511,44 +337,6 @@ mod tests {
             serde_json::to_value(&asn).unwrap(),
             json!({"asn": 65000, "rir": 1, "tenant": null})
         );
-    }
-
-    #[test]
-    fn serialize_projection_patch_requests() {
-        let mut fields = HashMap::new();
-        fields.insert("owner".to_string(), json!("netops"));
-        let tags = vec![crate::models::NestedTag::new(
-            "Core".to_string(),
-            "core".to_string(),
-        )];
-
-        let prefix = PatchPrefixFieldsRequest {
-            custom_fields: Some(fields.clone()),
-            tags: Some(tags.clone()),
-        };
-        let expected = json!({
-            "custom_fields": {"owner": "netops"},
-            "tags": [{"name": "Core", "slug": "core"}]
-        });
-        assert_eq!(serde_json::to_value(&prefix).unwrap(), expected);
-
-        let ip = PatchIpAddressFieldsRequest {
-            custom_fields: Some(fields),
-            tags: Some(tags),
-        };
-        assert_eq!(serde_json::to_value(&ip).unwrap(), expected);
-
-        // unset fields are omitted, never sent as null
-        let prefix = PatchPrefixFieldsRequest {
-            custom_fields: None,
-            tags: None,
-        };
-        assert_eq!(serde_json::to_value(&prefix).unwrap(), json!({}));
-        let ip = PatchIpAddressFieldsRequest {
-            custom_fields: None,
-            tags: None,
-        };
-        assert_eq!(serde_json::to_value(&ip).unwrap(), json!({}));
     }
 
     #[cfg_attr(miri, ignore)]

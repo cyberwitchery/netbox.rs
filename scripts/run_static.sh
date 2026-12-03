@@ -22,5 +22,5 @@ echo "running audit"
 cargo audit
 
 echo "running miri"
-PROPTEST_CASES=1 MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-disable-isolation" \
+MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-disable-isolation" \
   cargo +nightly miri test -p netbox -- --test-threads=1

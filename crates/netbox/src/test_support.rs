@@ -1,7 +1,6 @@
 //! helpers shared by the unit tests.
 
 use httpmock::MockServer;
-use serde_json::Value;
 
 use crate::{Client, ClientConfig, Resource};
 
@@ -15,11 +14,6 @@ pub(crate) fn test_client() -> Client {
 pub(crate) fn mock_client(server: &MockServer) -> Client {
     let config = ClientConfig::new(server.base_url(), "test-token");
     Client::new(config).unwrap()
-}
-
-/// asserts that `key` is absent from the serialized `value`.
-pub(crate) fn assert_missing(value: &Value, key: &str) {
-    assert!(value.get(key).is_none(), "expected {} to be omitted", key);
 }
 
 /// asserts that `resource` lists from `expected`.

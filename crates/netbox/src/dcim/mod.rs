@@ -27,9 +27,7 @@
 use crate::Client;
 use crate::error::Result;
 use crate::resource::Resource;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use std::collections::HashMap;
+use serde::Serialize;
 
 /// console port model.
 pub type ConsolePort = crate::models::ConsolePort;
@@ -43,93 +41,6 @@ pub type PowerPort = crate::models::PowerPort;
 pub type PowerOutlet = crate::models::PowerOutlet;
 /// power feed model.
 pub type PowerFeed = crate::models::PowerFeed;
-
-/// request for creating a new device (id-based references).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CreateDeviceRequest {
-    /// device name.
-    pub name: String,
-    /// device type id.
-    pub device_type: i64,
-    /// role id.
-    pub role: i64,
-    /// site id.
-    pub site: i64,
-    /// status slug.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<String>,
-    /// serial number.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub serial: Option<String>,
-    /// asset tag string.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub asset_tag: Option<String>,
-    /// tag IDs.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<i64>>,
-}
-
-/// request for updating a device (id-based references).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct UpdateDeviceRequest {
-    /// updated device name.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    /// updated device type id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub device_type: Option<i64>,
-    /// updated role id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub role: Option<i64>,
-    /// updated site id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub site: Option<i64>,
-    /// updated status slug.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<String>,
-    /// updated serial number.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub serial: Option<String>,
-    /// updated asset tag.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub asset_tag: Option<String>,
-}
-
-/// request for patching fields on a site.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PatchSiteFieldsRequest {
-    /// custom field values.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub custom_fields: Option<HashMap<String, Value>>,
-    /// tag objects.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<crate::models::NestedTag>>,
-}
-
-/// request for patching fields on a device.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PatchDeviceFieldsRequest {
-    /// custom field values.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub custom_fields: Option<HashMap<String, Value>>,
-    /// tag objects.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<crate::models::NestedTag>>,
-    /// local context data.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub local_context_data: Option<Value>,
-}
-
-/// request for patching fields on an interface.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PatchInterfaceFieldsRequest {
-    /// custom field values.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub custom_fields: Option<HashMap<String, Value>>,
-    /// tag objects.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<crate::models::NestedTag>>,
-}
 
 /// device model with config context.
 pub type Device = crate::models::Device;
@@ -541,7 +452,6 @@ mod tests {
     use crate::test_support::{assert_path, mock_client, test_client};
     use httpmock::prelude::*;
     use serde_json::json;
-    use std::collections::HashMap;
 
     #[test]
     fn dcim_accessors_return_expected_paths() {
@@ -605,40 +515,6 @@ mod tests {
     }
 
     #[test]
-    fn serialize_device_requests() {
-        let create = CreateDeviceRequest {
-            name: "device1".to_string(),
-            device_type: 1,
-            role: 2,
-            site: 3,
-            status: Some("active".to_string()),
-            serial: None,
-            asset_tag: None,
-            tags: None,
-        };
-        let value = serde_json::to_value(&create).unwrap();
-        assert_eq!(value["name"], "device1");
-        assert_eq!(value["device_type"], 1);
-        assert_eq!(value["role"], 2);
-        assert_eq!(value["site"], 3);
-        assert_eq!(value["status"], "active");
-
-        let update = UpdateDeviceRequest {
-            name: None,
-            device_type: None,
-            role: None,
-            site: None,
-            status: Some("offline".to_string()),
-            serial: Some("SN1".to_string()),
-            asset_tag: None,
-        };
-        let value = serde_json::to_value(&update).unwrap();
-        assert_eq!(value["status"], "offline");
-        assert_eq!(value["serial"], "SN1");
-        assert!(value.get("name").is_none());
-    }
-
-    #[test]
     fn site_status_round_trips() {
         for status in [
             json!({"value": "active", "label": "Active"}),
@@ -659,42 +535,6 @@ mod tests {
         let speed: crate::models::ConsolePortSpeed =
             serde_json::from_value(body.clone()).unwrap_or_else(|err| panic!("{err}"));
         assert_eq!(serde_json::to_value(&speed).unwrap(), body);
-    }
-
-    #[test]
-    fn serialize_projection_patch_requests() {
-        let mut fields = HashMap::new();
-        fields.insert("fabric".to_string(), json!("fra1"));
-        let tags = vec![crate::models::NestedTag::new(
-            "EVPN Fabric".to_string(),
-            "evpn-fabric".to_string(),
-        )];
-
-        let site = PatchSiteFieldsRequest {
-            custom_fields: Some(fields.clone()),
-            tags: Some(tags.clone()),
-        };
-        let value = serde_json::to_value(&site).unwrap();
-        assert_eq!(value["custom_fields"]["fabric"], "fra1");
-        assert_eq!(value["tags"][0]["slug"], "evpn-fabric");
-
-        let device = PatchDeviceFieldsRequest {
-            custom_fields: Some(fields),
-            tags: Some(tags),
-            local_context_data: Some(json!({"alembic": {"role_hint": "leaf"}})),
-        };
-        let value = serde_json::to_value(&device).unwrap();
-        assert_eq!(value["custom_fields"]["fabric"], "fra1");
-        assert_eq!(value["tags"][0]["name"], "EVPN Fabric");
-        assert_eq!(value["local_context_data"]["alembic"]["role_hint"], "leaf");
-
-        let interface = PatchInterfaceFieldsRequest {
-            custom_fields: None,
-            tags: None,
-        };
-        let value = serde_json::to_value(&interface).unwrap();
-        assert!(value.get("custom_fields").is_none());
-        assert!(value.get("tags").is_none());
     }
 
     #[cfg_attr(miri, ignore)]

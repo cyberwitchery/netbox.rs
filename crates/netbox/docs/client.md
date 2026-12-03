@@ -255,19 +255,15 @@ println!("{}", page.count);
 
 ```rust,no_run
 use netbox::{Client, ClientConfig};
-use netbox::dcim::CreateDeviceRequest;
+use netbox::models::WritableDeviceRequest;
+use netbox::models::writable_device_request::Status;
 
 # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
-let request = CreateDeviceRequest {
-    name: "switch-01".to_string(),
-    device_type: 1,
-    role: 1,
-    site: 1,
-    status: Some("active".to_string()),
-    serial: None,
-    asset_tag: None,
-    tags: None,
+let request = WritableDeviceRequest {
+    name: Some(Some("switch-01".to_string())),
+    status: Some(Status::Active),
+    ..WritableDeviceRequest::new(1, 1, 1)
 };
 
 let device = client.dcim().devices().create(&request).await?;
