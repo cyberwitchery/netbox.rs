@@ -333,6 +333,35 @@ println!("{}", data);
 # }
 ```
 
+`query_typed` deserializes the same value into your own type.
+
+```rust,no_run
+use netbox::{Client, ClientConfig};
+use serde::Deserialize;
+
+#[derive(Deserialize)]
+struct Device {
+    name: String,
+}
+
+#[derive(Deserialize)]
+struct Devices {
+    devices: Vec<Device>,
+}
+
+# async fn example() -> Result<(), Box<dyn std::error::Error>> {
+let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
+let data: Devices = client
+    .graphql()
+    .query_typed("{ devices { name } }", None)
+    .await?;
+for device in data.devices {
+    println!("{}", device.name);
+}
+# Ok(())
+# }
+```
+
 ## connected device
 
 ```rust,no_run

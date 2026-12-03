@@ -202,7 +202,15 @@ impl Client {
         let client = if let Some(http_client) = self.config.http_client.clone() {
             http_client
         } else {
-            let headers = self.config.extra_headers.clone();
+            // no Authorization: the generated code sets it per request from `api_key`.
+            let mut headers = HeaderMap::new();
+            headers.insert(
+                USER_AGENT,
+                HeaderValue::from_str(&self.config.user_agent)
+                    .map_err(|e| Error::Config(format!("Invalid user agent: {}", e)))?,
+            );
+            headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
+            headers.extend(self.config.extra_headers.clone());
             let builder = reqwest::Client::builder()
                 .default_headers(headers)
                 .timeout(self.config.timeout)
@@ -773,6 +781,7 @@ impl std::fmt::Debug for Client {
 mod tests {
     use super::*;
     use crate::HttpHooks;
+    use crate::test_support::mock_client;
     use httpmock::prelude::*;
     // httpmock 0.8's prelude also exports `Method`; disambiguate to reqwest's
     // (what `should_retry` and the client API take).
@@ -1098,5 +1107,81 @@ mod tests {
         assert!(matches!(err, Error::ApiError { status: 503, .. }));
         // initial attempt + 2 retries = 3 total
         fail.assert_calls(3);
+    }
+
+    struct ErrorCaptureHook {
+        errors: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl HttpHooks for ErrorCaptureHook {
+        fn on_error(&self, _method: &Method, _path: &str, error: &Error, _duration: Duration) {
+            self.errors.lock().unwrap().push(error.to_string());
+        }
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn error_hook_is_called_on_transport_failure() {
+        let errors = Arc::new(Mutex::new(Vec::new()));
+        let hook = ErrorCaptureHook {
+            errors: errors.clone(),
+        };
+        let config = ClientConfig::new("http://127.0.0.1:1", "test-token")
+            .with_max_retries(0)
+            .with_timeout(Duration::from_millis(500))
+            .with_http_hooks(hook);
+        let client = Client::new(config).unwrap();
+        let err = client
+            .request_raw(Method::GET, "status/", None)
+            .await
+            .unwrap_err();
+        assert!(matches!(err, Error::Http(_)));
+
+        let captured = errors.lock().unwrap().clone();
+        assert_eq!(captured, vec![err.to_string()]);
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn openapi_http_client_sends_default_headers() {
+        let server = MockServer::start();
+        let mock = server.mock(|when, then| {
+            when.method(GET)
+                .path("/api/test/")
+                .header(
+                    "user-agent",
+                    format!("netbox-rs/{} (Rust)", env!("CARGO_PKG_VERSION")),
+                )
+                .header("content-type", "application/json");
+            then.status(200).json_body(json!({ "ok": true }));
+        });
+
+        let openapi_config = mock_client(&server).openapi_config().unwrap();
+        let url = format!("{}/api/test/", server.base_url());
+        let resp = openapi_config.client.get(&url).send().await.unwrap();
+        assert_eq!(resp.status(), 200);
+        mock.assert();
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn openapi_http_client_omits_auth_from_defaults() {
+        let server = MockServer::start();
+        let mock = server.mock(|when, then| {
+            when.method(GET)
+                .path("/api/test/")
+                .header_missing("authorization");
+            then.status(200).json_body(json!({ "ok": true }));
+        });
+
+        let openapi_config = mock_client(&server).openapi_config().unwrap();
+        let url = format!("{}/api/test/", server.base_url());
+        let resp = openapi_config.client.get(&url).send().await.unwrap();
+        assert_eq!(resp.status(), 200);
+        mock.assert();
+
+        let api_key = openapi_config.api_key.expect("api key should be set");
+        assert_eq!(api_key.prefix.as_deref(), Some("Token"));
+        assert_eq!(api_key.key, "test-token");
     }
 }
