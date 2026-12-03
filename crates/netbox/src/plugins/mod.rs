@@ -59,22 +59,6 @@ pub struct CommitRequest {
 /// job model.
 pub type Job = crate::models::Job;
 
-/// writable branch request (netbox-branching plugin).
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
-pub struct WritableBranchRequest {
-    /// branch fields to write.
-    #[serde(flatten)]
-    pub extra: std::collections::HashMap<String, serde_json::Value>,
-}
-
-/// patched writable branch request (netbox-branching plugin).
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
-pub struct PatchedWritableBranchRequest {
-    /// branch fields to patch.
-    #[serde(flatten)]
-    pub extra: std::collections::HashMap<String, serde_json::Value>,
-}
-
 /// resource for branch events.
 pub type BranchEventsApi = Resource<BranchEvent>;
 /// resource for branches.

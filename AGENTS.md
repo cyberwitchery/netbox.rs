@@ -99,5 +99,5 @@ when adding a new endpoint wrapper in `crates/netbox/src/{dcim,ipam}/`:
 ## current behavior notes
 - `Client::openapi_config()` returns `Result<Configuration>` and propagates reqwest builder errors.
 - `QueryBuilder` serializes as repeated key/value pairs for use with `serde_urlencoded`.
-- static analysis: `scripts/run_static.sh` sets `CARGO_HOME`, runs clippy with `--no-deps`, uses `PROPTEST_CASES=1`, and runs miri with isolation disabled.
+- static analysis: `scripts/run_static.sh` sets `CARGO_HOME`, runs clippy with `--no-deps` and runs miri with isolation disabled.
 - `.cargo/audit.toml` is tracked; other `.cargo` content is ignored.

@@ -1,4 +1,4 @@
-use netbox::extras::CreateTagRequest;
+use netbox::models::TagRequest;
 use netbox::{Client, ClientConfig, Result};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -30,13 +30,10 @@ async fn main() -> Result<()> {
     let tag = client
         .extras()
         .tags()
-        .create(&CreateTagRequest {
-            name: name.clone(),
-            slug: name.clone(),
+        .create(&TagRequest {
             color: Some("00aaff".to_string()),
             description: Some("example tag".to_string()),
-            weight: None,
-            object_types: None,
+            ..TagRequest::new(name.clone(), name.clone())
         })
         .await?;
 

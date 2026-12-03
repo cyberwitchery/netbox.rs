@@ -1,4 +1,4 @@
-use netbox::extras::CreateConfigContextRequest;
+use netbox::models::ConfigContextRequest;
 use netbox::{Client, ClientConfig, Result};
 use serde_json::json;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -31,27 +31,9 @@ async fn main() -> Result<()> {
     let context = client
         .extras()
         .config_contexts()
-        .create(&CreateConfigContextRequest {
-            name: name.clone(),
-            weight: None,
-            profile: None,
-            description: None,
+        .create(&ConfigContextRequest {
             is_active: Some(true),
-            regions: None,
-            site_groups: None,
-            sites: None,
-            locations: None,
-            device_types: None,
-            roles: None,
-            platforms: None,
-            cluster_types: None,
-            cluster_groups: None,
-            clusters: None,
-            tenant_groups: None,
-            tenants: None,
-            tags: None,
-            data_source: None,
-            data: Some(json!({"example": true})),
+            ..ConfigContextRequest::new(name.clone(), Some(json!({"example": true})))
         })
         .await?;
 
