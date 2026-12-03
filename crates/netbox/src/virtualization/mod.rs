@@ -722,7 +722,7 @@ impl VirtualizationApi {
     }
 
     /// render a virtual machine's configuration.
-    pub async fn render_vm_config(&self, id: u64) -> Result<String> {
+    pub async fn render_vm_config(&self, id: i64) -> Result<String> {
         self.client
             .post(
                 &format!("virtualization/virtual-machines/{}/render-config/", id),

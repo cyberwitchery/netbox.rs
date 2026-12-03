@@ -23,7 +23,7 @@ use crate::resource::Resource;
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct Branch {
     /// branch id.
-    pub id: Option<u64>,
+    pub id: Option<i64>,
     /// additional fields returned by the api.
     #[serde(flatten)]
     pub extra: std::collections::HashMap<String, serde_json::Value>,
@@ -33,7 +33,7 @@ pub struct Branch {
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct BranchEvent {
     /// event id.
-    pub id: Option<u64>,
+    pub id: Option<i64>,
     /// additional fields returned by the api.
     #[serde(flatten)]
     pub extra: std::collections::HashMap<String, serde_json::Value>,
@@ -43,7 +43,7 @@ pub struct BranchEvent {
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct ChangeDiff {
     /// diff id.
-    pub id: Option<u64>,
+    pub id: Option<i64>,
     /// additional fields returned by the api.
     #[serde(flatten)]
     pub extra: std::collections::HashMap<String, serde_json::Value>,
@@ -109,21 +109,21 @@ impl PluginsApi {
     }
 
     /// merge a branch (enqueue job).
-    pub async fn merge_branch(&self, id: u64, body: &CommitRequest) -> Result<Job> {
+    pub async fn merge_branch(&self, id: i64, body: &CommitRequest) -> Result<Job> {
         self.client
             .post(&format!("plugins/branching/branches/{}/merge/", id), body)
             .await
     }
 
     /// revert a branch (enqueue job).
-    pub async fn revert_branch(&self, id: u64, body: &CommitRequest) -> Result<Job> {
+    pub async fn revert_branch(&self, id: i64, body: &CommitRequest) -> Result<Job> {
         self.client
             .post(&format!("plugins/branching/branches/{}/revert/", id), body)
             .await
     }
 
     /// sync a branch (enqueue job).
-    pub async fn sync_branch(&self, id: u64, body: &CommitRequest) -> Result<Job> {
+    pub async fn sync_branch(&self, id: i64, body: &CommitRequest) -> Result<Job> {
         self.client
             .post(&format!("plugins/branching/branches/{}/sync/", id), body)
             .await
@@ -203,8 +203,8 @@ mod tests {
 
         let commit = CommitRequest { commit: Some(true) };
 
-        api.merge_branch(1u64, &commit).await.unwrap();
-        api.revert_branch(1u64, &commit).await.unwrap();
-        api.sync_branch(1u64, &commit).await.unwrap();
+        api.merge_branch(1, &commit).await.unwrap();
+        api.revert_branch(1, &commit).await.unwrap();
+        api.sync_branch(1, &commit).await.unwrap();
     }
 }

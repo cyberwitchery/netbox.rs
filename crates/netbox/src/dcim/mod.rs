@@ -493,42 +493,42 @@ impl DcimApi {
     }
 
     /// trace an interface's cable path.
-    pub async fn trace_interface(&self, id: u64) -> Result<Interface> {
+    pub async fn trace_interface(&self, id: i64) -> Result<Interface> {
         self.client
             .get(&format!("dcim/interfaces/{}/trace/", id))
             .await
     }
 
     /// trace a console port's cable path.
-    pub async fn trace_console_port(&self, id: u64) -> Result<ConsolePort> {
+    pub async fn trace_console_port(&self, id: i64) -> Result<ConsolePort> {
         self.client
             .get(&format!("dcim/console-ports/{}/trace/", id))
             .await
     }
 
     /// trace a console server port's cable path.
-    pub async fn trace_console_server_port(&self, id: u64) -> Result<ConsoleServerPort> {
+    pub async fn trace_console_server_port(&self, id: i64) -> Result<ConsoleServerPort> {
         self.client
             .get(&format!("dcim/console-server-ports/{}/trace/", id))
             .await
     }
 
     /// trace a power port's cable path.
-    pub async fn trace_power_port(&self, id: u64) -> Result<PowerPort> {
+    pub async fn trace_power_port(&self, id: i64) -> Result<PowerPort> {
         self.client
             .get(&format!("dcim/power-ports/{}/trace/", id))
             .await
     }
 
     /// trace a power outlet's cable path.
-    pub async fn trace_power_outlet(&self, id: u64) -> Result<PowerOutlet> {
+    pub async fn trace_power_outlet(&self, id: i64) -> Result<PowerOutlet> {
         self.client
             .get(&format!("dcim/power-outlets/{}/trace/", id))
             .await
     }
 
     /// trace a power feed's cable path.
-    pub async fn trace_power_feed(&self, id: u64) -> Result<PowerFeed> {
+    pub async fn trace_power_feed(&self, id: i64) -> Result<PowerFeed> {
         self.client
             .get(&format!("dcim/power-feeds/{}/trace/", id))
             .await

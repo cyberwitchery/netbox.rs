@@ -21,8 +21,8 @@ fn build_client() -> Option<Client> {
     Client::new(config).ok()
 }
 
-fn id_from(value: &Value) -> Option<u64> {
-    value.get("id").and_then(|v| v.as_u64())
+fn id_from(value: &Value) -> Option<i64> {
+    value.get("id").and_then(|v| v.as_i64())
 }
 
 async fn get_page(
@@ -52,14 +52,14 @@ async fn request_json(
 
 #[derive(Default)]
 struct Created {
-    tag_id: Option<u64>,
-    tenant_group_id: Option<u64>,
-    tenant_id: Option<u64>,
-    config_context_id: Option<u64>,
-    prefix_id: Option<u64>,
-    ip_address_id: Option<u64>,
-    wlan_group_id: Option<u64>,
-    wlan_id: Option<u64>,
+    tag_id: Option<i64>,
+    tenant_group_id: Option<i64>,
+    tenant_id: Option<i64>,
+    config_context_id: Option<i64>,
+    prefix_id: Option<i64>,
+    ip_address_id: Option<i64>,
+    wlan_group_id: Option<i64>,
+    wlan_id: Option<i64>,
 }
 
 async fn cleanup(client: &Client, created: &Created) {

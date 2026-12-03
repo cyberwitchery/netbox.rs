@@ -1053,7 +1053,7 @@ impl CircuitsApi {
     }
 
     /// get paths for a circuit termination.
-    pub async fn circuit_termination_paths(&self, id: u64) -> Result<CircuitTermination> {
+    pub async fn circuit_termination_paths(&self, id: i64) -> Result<CircuitTermination> {
         self.client
             .get(&format!("circuits/circuit-terminations/{}/paths/", id))
             .await
@@ -1062,7 +1062,7 @@ impl CircuitsApi {
     /// get paths for a virtual circuit termination.
     pub async fn virtual_circuit_termination_paths(
         &self,
-        id: u64,
+        id: i64,
     ) -> Result<VirtualCircuitTermination> {
         self.client
             .get(&format!(

@@ -55,7 +55,7 @@ async fn main() -> Result<()> {
         })
         .await?;
 
-    let context_id = context.id.expect("config context id missing from response") as u64;
+    let context_id = context.id.expect("config context id missing from response");
     println!(
         "Created config context {} with id {}",
         context.name, context_id

@@ -178,6 +178,10 @@ pub(crate) enum ConfigAction {
     Path,
 }
 
+fn id_parser() -> clap::builder::RangedI64ValueParser<i64> {
+    clap::value_parser!(i64).range(0..)
+}
+
 #[derive(Subcommand)]
 pub(crate) enum Commands {
     /// manage configuration profiles
@@ -305,37 +309,43 @@ pub(crate) enum Commands {
     },
     /// branch actions (branching plugin)
     PluginBranchAction {
-        id: u64,
+        #[arg(value_parser = id_parser())]
+        id: i64,
         #[command(subcommand)]
         action: BranchAction,
     },
     /// list or create available IPs in a prefix
     IpamPrefixAvailableIps {
-        id: u64,
+        #[arg(value_parser = id_parser())]
+        id: i64,
         #[command(subcommand)]
         action: AvailabilityAction,
     },
     /// list or create available prefixes in a prefix
     IpamPrefixAvailablePrefixes {
-        id: u64,
+        #[arg(value_parser = id_parser())]
+        id: i64,
         #[command(subcommand)]
         action: AvailabilityAction,
     },
     /// list or create available IPs in an IP range
     IpamRangeAvailableIps {
-        id: u64,
+        #[arg(value_parser = id_parser())]
+        id: i64,
         #[command(subcommand)]
         action: AvailabilityAction,
     },
     /// list or create available VLANs in a VLAN group
     IpamVlanGroupAvailableVlans {
-        id: u64,
+        #[arg(value_parser = id_parser())]
+        id: i64,
         #[command(subcommand)]
         action: AvailabilityAction,
     },
     /// list or create available ASNs in an ASN range
     IpamAsnRangeAvailableAsns {
-        id: u64,
+        #[arg(value_parser = id_parser())]
+        id: i64,
         #[command(subcommand)]
         action: AvailabilityAction,
     },
@@ -346,30 +356,60 @@ pub(crate) enum Commands {
         action: TaskAction,
     },
     /// sync a data source
-    CoreDataSourceSync { id: u64 },
+    CoreDataSourceSync {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// sync a config context
-    ExtrasConfigContextSync { id: u64 },
+    ExtrasConfigContextSync {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// sync a config context profile
-    ExtrasConfigContextProfileSync { id: u64 },
+    ExtrasConfigContextProfileSync {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// sync a config template
-    ExtrasConfigTemplateSync { id: u64 },
+    ExtrasConfigTemplateSync {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// render a config template
-    ExtrasConfigTemplateRender { id: u64 },
+    ExtrasConfigTemplateRender {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// sync an export template
-    ExtrasExportTemplateSync { id: u64 },
+    ExtrasExportTemplateSync {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// get custom field choices
-    ExtrasCustomFieldChoices { id: u64 },
+    ExtrasCustomFieldChoices {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// get circuit termination paths
-    CircuitsTerminationPaths { id: u64 },
+    CircuitsTerminationPaths {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// get virtual circuit termination paths
-    CircuitsVirtualTerminationPaths { id: u64 },
+    CircuitsVirtualTerminationPaths {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// trace DCIM resources (interfaces, ports, feeds)
     DcimTrace {
         #[command(subcommand)]
         resource: TraceableResource,
     },
     /// render VM config
-    VirtualizationRenderConfig { id: u64 },
+    VirtualizationRenderConfig {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// make a raw API request (covers all endpoints)
     Raw {
         /// HTTP method (GET, POST, PATCH, PUT, DELETE)
@@ -398,7 +438,10 @@ pub(crate) enum ResourceAction {
         query: Vec<String>,
     },
     /// get a resource by id
-    Get { id: u64 },
+    Get {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// create a resource
     Create {
         #[command(flatten)]
@@ -406,18 +449,23 @@ pub(crate) enum ResourceAction {
     },
     /// update a resource (PUT)
     Update {
-        id: u64,
+        #[arg(value_parser = id_parser())]
+        id: i64,
         #[command(flatten)]
         input: JsonInput,
     },
     /// patch a resource
     Patch {
-        id: u64,
+        #[arg(value_parser = id_parser())]
+        id: i64,
         #[command(flatten)]
         input: JsonInput,
     },
     /// delete a resource
-    Delete { id: u64 },
+    Delete {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
 }
 
 #[derive(Subcommand)]
@@ -491,17 +539,35 @@ pub(crate) enum TaskAction {
 #[derive(Subcommand)]
 pub(crate) enum TraceableResource {
     /// trace an interface
-    Interface { id: u64 },
+    Interface {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// trace a console port
-    ConsolePort { id: u64 },
+    ConsolePort {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// trace a console server port
-    ConsoleServerPort { id: u64 },
+    ConsoleServerPort {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// trace a power port
-    PowerPort { id: u64 },
+    PowerPort {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// trace a power outlet
-    PowerOutlet { id: u64 },
+    PowerOutlet {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
     /// trace a power feed
-    PowerFeed { id: u64 },
+    PowerFeed {
+        #[arg(value_parser = id_parser())]
+        id: i64,
+    },
 }
 
 #[derive(Args, Debug)]
@@ -1095,6 +1161,24 @@ mod tests {
     }
 
     #[test]
+    fn parse_resource_id_rejects_negative_values() {
+        let mut args = base_args();
+        args.extend(["dcim", "devices", "get", "12"]);
+        match parse_args(&args).command {
+            Commands::Dcim {
+                action: ResourceAction::Get { id },
+                ..
+            } => assert_eq!(id, 12i64),
+            _ => panic!("expected dcim get command"),
+        }
+
+        let mut args = base_args();
+        args.extend(["dcim", "devices", "get", "--", "-1"]);
+        let err = Cli::try_parse_from(&args).err().expect("parse should fail");
+        assert_eq!(err.kind(), clap::error::ErrorKind::ValueValidation);
+    }
+
+    #[test]
     fn parse_branch_action_with_file() {
         let mut args = base_args();
         args.extend([
@@ -1107,7 +1191,7 @@ mod tests {
         let cli = parse_args(&args);
         match cli.command {
             Commands::PluginBranchAction { id, action } => {
-                assert_eq!(id, 12u64);
+                assert_eq!(id, 12);
                 match action {
                     BranchAction::Merge { input } => {
                         assert!(input.file.is_some());
@@ -1344,7 +1428,7 @@ mod tests {
         let tag_id = created
             .get("id")
             .and_then(|value| value.as_i64())
-            .ok_or("missing tag id")? as u64;
+            .ok_or("missing tag id")?;
         let path = format!("extras/tags/{}/", tag_id);
         let _ = api.request_raw(Method::DELETE, &path, None).await?;
         Ok(())
@@ -1388,7 +1472,7 @@ mod tests {
             .and_then(|results| results.first())
             .and_then(|value| value.get("id"))
             .and_then(|value| value.as_i64())
-            .ok_or("missing tag id")? as u64;
+            .ok_or("missing tag id")?;
 
         let update = JsonInput {
             json: Some(format!(

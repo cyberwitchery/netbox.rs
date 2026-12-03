@@ -271,7 +271,7 @@ let request = CreateDeviceRequest {
 };
 
 let device = client.dcim().devices().create(&request).await?;
-let device_id = device.id.expect("device id missing from response") as u64;
+let device_id = device.id.expect("device id missing from response");
 let _updated = client
     .dcim()
     .devices()
@@ -496,7 +496,7 @@ use netbox::{Client, ClientConfig, Error};
 
 # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
-match client.dcim().devices().get(999u64).await {
+match client.dcim().devices().get(999).await {
     Ok(device) => println!("{}", device.display.as_deref().unwrap_or("<unknown>")),
     Err(Error::ApiError { status, .. }) if status == 404 => {
         println!("not found");
