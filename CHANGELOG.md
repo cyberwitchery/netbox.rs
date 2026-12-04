@@ -15,6 +15,7 @@ this release captures the current state of the project. no prior published state
 
 ### cli
 - an id argument above `i64::MAX` is refused instead of being sent; negative ids are still refused (fixes #103)
+- **breaking:** the special endpoint commands are subcommands of their app, named like the library methods: `ipam list-available-ips-in-prefix 42` (was `ipam-prefix-available-ips 42 list`), `extras sync-config-template 2` (was `extras-config-template-sync 2`), `dcim trace-interface 99` (was `dcim-trace interface 99`). `<app> <resource> <action>` is unchanged (fixes #106)
 
 ### openapi
 - **breaking:** request models (`*Request`, `Patched*Request`) no longer derive `Deserialize`; they are only sent. `netbox-openapi` builds in about half the time

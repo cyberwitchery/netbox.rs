@@ -4,8 +4,8 @@ use std::path::PathBuf;
 
 use crate::{OutputFormat, RequestHeader};
 
-const RESOURCE_HELP: &str = "every resource of this app also takes `<RESOURCE> <ACTION>` \
-(list, get, create, update, patch, delete); `netbox-cli resources` lists them";
+const RESOURCE_HELP: &str =
+    "resources: <RESOURCE> list|get|create|update|patch|delete (see `netbox-cli resources`)";
 
 #[derive(Parser)]
 #[command(name = "netbox-cli")]
@@ -178,7 +178,7 @@ impl Commands {
     }
 }
 
-/// `<RESOURCE> <ACTION>` on any resource of an app
+/// an action on one of the app's resources
 #[derive(Parser, Debug)]
 #[command(no_binary_name = true)]
 pub(crate) struct ResourceCommand {

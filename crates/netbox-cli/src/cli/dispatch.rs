@@ -366,3 +366,338 @@ async fn plugins(
     };
     handle_branch_action(client, output, id, action).await
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cli::commands::parse_cli;
+    use crate::cli::test_util::*;
+    use serde_json::json;
+
+    async fn run(
+        args: &str,
+        dry_run: bool,
+    ) -> Result<Vec<RecordedCall>, Box<dyn std::error::Error>> {
+        let cli = parse_cli(std::iter::once("netbox-cli").chain(args.split_whitespace()))?;
+        let client = FakeApiClient::new(json!({"ok": true}));
+        let mut output = output_config();
+        output.dry_run = dry_run;
+        dispatch(&client, &output, cli.command).await?;
+        Ok(client.calls())
+    }
+
+    #[tokio::test]
+    async fn commands_send_their_requests_and_writes_honour_dry_run() {
+        let body = Some(json!({"name": "x"}));
+        let empty = Some(Value::Null);
+        let cases = vec![
+            (
+                "extras get-dashboard",
+                Method::GET,
+                "extras/dashboard/",
+                None,
+            ),
+            (
+                r#"extras update-dashboard --json {"name":"x"}"#,
+                Method::PUT,
+                "extras/dashboard/",
+                body.clone(),
+            ),
+            (
+                r#"extras patch-dashboard --json {"name":"x"}"#,
+                Method::PATCH,
+                "extras/dashboard/",
+                body.clone(),
+            ),
+            (
+                "extras delete-dashboard",
+                Method::DELETE,
+                "extras/dashboard/",
+                None,
+            ),
+            (
+                "core list-background-queues",
+                Method::GET,
+                "core/background-queues/",
+                None,
+            ),
+            (
+                "core get-background-queue default",
+                Method::GET,
+                "core/background-queues/default/",
+                None,
+            ),
+            (
+                "core list-background-workers",
+                Method::GET,
+                "core/background-workers/",
+                None,
+            ),
+            (
+                "core get-background-worker w1",
+                Method::GET,
+                "core/background-workers/w1/",
+                None,
+            ),
+            ("users get-config", Method::GET, "users/config/", None),
+            (
+                "dcim get-connected-device --peer-device sw1 --peer-interface eth0",
+                Method::GET,
+                "dcim/connected-device/?peer_device=sw1&peer_interface=eth0",
+                None,
+            ),
+            (
+                r#"users provision-token --json {"name":"x"}"#,
+                Method::POST,
+                "users/tokens/provision/",
+                body.clone(),
+            ),
+            (
+                r#"plugins merge-branch 12 --json {"name":"x"}"#,
+                Method::POST,
+                "plugins/branching/branches/12/merge/",
+                body.clone(),
+            ),
+            (
+                r#"plugins revert-branch 12 --json {"name":"x"}"#,
+                Method::POST,
+                "plugins/branching/branches/12/revert/",
+                body.clone(),
+            ),
+            (
+                r#"plugins sync-branch 12 --json {"name":"x"}"#,
+                Method::POST,
+                "plugins/branching/branches/12/sync/",
+                body.clone(),
+            ),
+            (
+                "ipam list-available-ips-in-prefix 42",
+                Method::GET,
+                "ipam/prefixes/42/available-ips/",
+                None,
+            ),
+            (
+                r#"ipam allocate-ips-in-prefix 42 --json {"name":"x"}"#,
+                Method::POST,
+                "ipam/prefixes/42/available-ips/",
+                body.clone(),
+            ),
+            (
+                "ipam list-available-prefixes-in-prefix 42",
+                Method::GET,
+                "ipam/prefixes/42/available-prefixes/",
+                None,
+            ),
+            (
+                r#"ipam allocate-prefixes-in-prefix 42 --json {"name":"x"}"#,
+                Method::POST,
+                "ipam/prefixes/42/available-prefixes/",
+                body.clone(),
+            ),
+            (
+                "ipam list-available-ips-in-range 7",
+                Method::GET,
+                "ipam/ip-ranges/7/available-ips/",
+                None,
+            ),
+            (
+                r#"ipam allocate-ips-in-range 7 --json {"name":"x"}"#,
+                Method::POST,
+                "ipam/ip-ranges/7/available-ips/",
+                body.clone(),
+            ),
+            (
+                "ipam list-available-vlans-in-group 3",
+                Method::GET,
+                "ipam/vlan-groups/3/available-vlans/",
+                None,
+            ),
+            (
+                r#"ipam allocate-vlans-in-group 3 --json {"name":"x"}"#,
+                Method::POST,
+                "ipam/vlan-groups/3/available-vlans/",
+                body.clone(),
+            ),
+            (
+                "ipam list-available-asns-in-range 2",
+                Method::GET,
+                "ipam/asn-ranges/2/available-asns/",
+                None,
+            ),
+            (
+                r#"ipam allocate-asns-in-range 2 --json {"name":"x"}"#,
+                Method::POST,
+                "ipam/asn-ranges/2/available-asns/",
+                body.clone(),
+            ),
+            (
+                "core enqueue-task abc",
+                Method::POST,
+                "core/background-tasks/abc/enqueue/",
+                empty.clone(),
+            ),
+            (
+                "core stop-task abc",
+                Method::POST,
+                "core/background-tasks/abc/stop/",
+                empty.clone(),
+            ),
+            (
+                "core requeue-task abc",
+                Method::POST,
+                "core/background-tasks/abc/requeue/",
+                empty.clone(),
+            ),
+            (
+                "core delete-task abc",
+                Method::POST,
+                "core/background-tasks/abc/delete/",
+                empty.clone(),
+            ),
+            (
+                "core sync-data-source 3",
+                Method::POST,
+                "core/data-sources/3/sync/",
+                empty.clone(),
+            ),
+            (
+                "extras sync-config-context 5",
+                Method::POST,
+                "extras/config-contexts/5/sync/",
+                empty.clone(),
+            ),
+            (
+                "extras sync-config-context-profile 6",
+                Method::POST,
+                "extras/config-context-profiles/6/sync/",
+                empty.clone(),
+            ),
+            (
+                "extras sync-config-template 2",
+                Method::POST,
+                "extras/config-templates/2/sync/",
+                empty.clone(),
+            ),
+            (
+                "extras render-config-template 2",
+                Method::POST,
+                "extras/config-templates/2/render/",
+                empty.clone(),
+            ),
+            (
+                "extras sync-export-template 4",
+                Method::POST,
+                "extras/export-templates/4/sync/",
+                empty.clone(),
+            ),
+            (
+                "extras list-custom-field-choices 1",
+                Method::GET,
+                "extras/custom-field-choice-sets/1/choices/",
+                None,
+            ),
+            (
+                "circuits list-circuit-termination-paths 10",
+                Method::GET,
+                "circuits/circuit-terminations/10/paths/",
+                None,
+            ),
+            (
+                "circuits list-virtual-circuit-termination-paths 11",
+                Method::GET,
+                "circuits/virtual-circuit-terminations/11/paths/",
+                None,
+            ),
+            (
+                "dcim trace-interface 1",
+                Method::GET,
+                "dcim/interfaces/1/trace/",
+                None,
+            ),
+            (
+                "dcim trace-console-port 2",
+                Method::GET,
+                "dcim/console-ports/2/trace/",
+                None,
+            ),
+            (
+                "dcim trace-console-server-port 3",
+                Method::GET,
+                "dcim/console-server-ports/3/trace/",
+                None,
+            ),
+            (
+                "dcim trace-power-port 4",
+                Method::GET,
+                "dcim/power-ports/4/trace/",
+                None,
+            ),
+            (
+                "dcim trace-power-outlet 5",
+                Method::GET,
+                "dcim/power-outlets/5/trace/",
+                None,
+            ),
+            (
+                "dcim trace-power-feed 6",
+                Method::GET,
+                "dcim/power-feeds/6/trace/",
+                None,
+            ),
+            (
+                "virtualization render-vm-config 33",
+                Method::POST,
+                "virtualization/virtual-machines/33/render-config/",
+                empty.clone(),
+            ),
+            ("dcim devices get 1", Method::GET, "dcim/devices/1/", None),
+            (
+                "tenancy tenants list --query name=a",
+                Method::GET,
+                "tenancy/tenants/?name=a",
+                None,
+            ),
+            (
+                r#"plugins branches create --json {"name":"x"}"#,
+                Method::POST,
+                "plugins/branching/branches/",
+                body.clone(),
+            ),
+            (
+                "ipam prefixes delete 3",
+                Method::DELETE,
+                "ipam/prefixes/3/",
+                None,
+            ),
+            (
+                r#"raw --method POST --path api/dcim/sites/ --query name=dc1 --json {"name":"x"}"#,
+                Method::POST,
+                "dcim/sites/?name=dc1",
+                body.clone(),
+            ),
+        ];
+        for (args, method, path, body) in cases {
+            let expected = RecordedCall {
+                method: method.clone(),
+                path: path.to_string(),
+                body,
+            };
+            assert_eq!(run(args, false).await.unwrap(), [expected], "{args}");
+            if method != Method::GET {
+                assert!(
+                    run(args, true).await.unwrap().is_empty(),
+                    "{args} --dry-run"
+                );
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn unknown_resource_errors_before_any_request() {
+        let err = run("ipam not-a-resource list", false).await.unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("unknown ipam resource 'not-a-resource'")
+        );
+    }
+}
