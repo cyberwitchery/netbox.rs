@@ -45,7 +45,7 @@ impl UsersApi {
     }
 
     /// fetch the current user's config.
-    pub async fn config(&self) -> Result<UserConfig> {
+    pub async fn get_config(&self) -> Result<UserConfig> {
         self.client.get("users/config/").await
     }
 

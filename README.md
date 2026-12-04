@@ -179,7 +179,7 @@ println!("graphql data: {}", data);
 ```rust
 let devices = client
     .dcim()
-    .connected_device("leaf-01", "Ethernet1")
+    .get_connected_device("leaf-01", "Ethernet1")
     .await?;
 println!("found {} devices", devices.len());
 ```

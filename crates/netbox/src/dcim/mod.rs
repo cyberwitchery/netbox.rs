@@ -97,7 +97,7 @@ impl DcimApi {
     }
 
     /// fetch the device connected to a given peer device/interface.
-    pub async fn connected_device(
+    pub async fn get_connected_device(
         &self,
         peer_device: &str,
         peer_interface: &str,

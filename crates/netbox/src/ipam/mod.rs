@@ -20,10 +20,10 @@
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! # let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
 //! // list available IPs in a prefix
-//! let available = client.ipam().available_ips_in_prefix(42).await?;
+//! let available = client.ipam().list_available_ips_in_prefix(42).await?;
 //!
 //! // allocate from available pool
-//! let created = client.ipam().create_available_ips_in_prefix(42, &[
+//! let created = client.ipam().allocate_ips_in_prefix(42, &[
 //!     serde_json::json!({"description": "allocated via api"})
 //! ]).await?;
 //! # Ok(())
@@ -79,14 +79,14 @@ impl IpamApi {
     }
 
     /// list available IPs within a prefix.
-    pub async fn available_ips_in_prefix(&self, id: i64) -> Result<Vec<AvailableIp>> {
+    pub async fn list_available_ips_in_prefix(&self, id: i64) -> Result<Vec<AvailableIp>> {
         self.client
             .get(&format!("ipam/prefixes/{}/available-ips/", id))
             .await
     }
 
     /// create IP addresses from the available IPs within a prefix.
-    pub async fn create_available_ips_in_prefix<B: Serialize>(
+    pub async fn allocate_ips_in_prefix<B: Serialize>(
         &self,
         id: i64,
         body: &[B],
@@ -97,14 +97,14 @@ impl IpamApi {
     }
 
     /// list available child prefixes within a prefix.
-    pub async fn available_prefixes_in_prefix(&self, id: i64) -> Result<Vec<AvailablePrefix>> {
+    pub async fn list_available_prefixes_in_prefix(&self, id: i64) -> Result<Vec<AvailablePrefix>> {
         self.client
             .get(&format!("ipam/prefixes/{}/available-prefixes/", id))
             .await
     }
 
     /// create prefixes from the available child prefixes within a prefix.
-    pub async fn create_available_prefixes_in_prefix<B: Serialize>(
+    pub async fn allocate_prefixes_in_prefix<B: Serialize>(
         &self,
         id: i64,
         body: &[B],
@@ -115,14 +115,14 @@ impl IpamApi {
     }
 
     /// list available IPs within an IP range.
-    pub async fn available_ips_in_range(&self, id: i64) -> Result<Vec<AvailableIp>> {
+    pub async fn list_available_ips_in_range(&self, id: i64) -> Result<Vec<AvailableIp>> {
         self.client
             .get(&format!("ipam/ip-ranges/{}/available-ips/", id))
             .await
     }
 
     /// create IP addresses from the available IPs within an IP range.
-    pub async fn create_available_ips_in_range<B: Serialize>(
+    pub async fn allocate_ips_in_range<B: Serialize>(
         &self,
         id: i64,
         body: &[B],
@@ -133,14 +133,14 @@ impl IpamApi {
     }
 
     /// list available VLANs within a VLAN group.
-    pub async fn available_vlans_in_group(&self, id: i64) -> Result<Vec<AvailableVlan>> {
+    pub async fn list_available_vlans_in_group(&self, id: i64) -> Result<Vec<AvailableVlan>> {
         self.client
             .get(&format!("ipam/vlan-groups/{}/available-vlans/", id))
             .await
     }
 
     /// create VLANs from the available VLANs within a VLAN group.
-    pub async fn create_available_vlans_in_group<B: Serialize>(
+    pub async fn allocate_vlans_in_group<B: Serialize>(
         &self,
         id: i64,
         body: &[B],
@@ -151,14 +151,14 @@ impl IpamApi {
     }
 
     /// list available ASNs within an ASN range.
-    pub async fn available_asns_in_range(&self, id: i64) -> Result<Vec<AvailableAsn>> {
+    pub async fn list_available_asns_in_range(&self, id: i64) -> Result<Vec<AvailableAsn>> {
         self.client
             .get(&format!("ipam/asn-ranges/{}/available-asns/", id))
             .await
     }
 
     /// create ASNs from the available ASNs within an ASN range.
-    pub async fn create_available_asns_in_range<B: Serialize>(
+    pub async fn allocate_asns_in_range<B: Serialize>(
         &self,
         id: i64,
         body: &[B],
@@ -237,7 +237,7 @@ mod tests {
                 .path("/api/ipam/prefixes/42/available-ips/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().available_ips_in_prefix(42).await;
+        let _ = client.ipam().list_available_ips_in_prefix(42).await;
         mock1.assert();
 
         let mock2 = server.mock(|when, then| {
@@ -246,10 +246,7 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({"description": "test"})];
-        let _ = client
-            .ipam()
-            .create_available_ips_in_prefix(42, &body)
-            .await;
+        let _ = client.ipam().allocate_ips_in_prefix(42, &body).await;
         mock2.assert();
 
         let mock3 = server.mock(|when, then| {
@@ -257,7 +254,7 @@ mod tests {
                 .path("/api/ipam/prefixes/42/available-prefixes/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().available_prefixes_in_prefix(42).await;
+        let _ = client.ipam().list_available_prefixes_in_prefix(42).await;
         mock3.assert();
 
         let mock4 = server.mock(|when, then| {
@@ -266,10 +263,7 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({"prefix_length": 26})];
-        let _ = client
-            .ipam()
-            .create_available_prefixes_in_prefix(42, &body)
-            .await;
+        let _ = client.ipam().allocate_prefixes_in_prefix(42, &body).await;
         mock4.assert();
 
         let mock5 = server.mock(|when, then| {
@@ -277,7 +271,7 @@ mod tests {
                 .path("/api/ipam/ip-ranges/10/available-ips/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().available_ips_in_range(10).await;
+        let _ = client.ipam().list_available_ips_in_range(10).await;
         mock5.assert();
 
         let mock6 = server.mock(|when, then| {
@@ -286,7 +280,7 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({})];
-        let _ = client.ipam().create_available_ips_in_range(10, &body).await;
+        let _ = client.ipam().allocate_ips_in_range(10, &body).await;
         mock6.assert();
 
         let mock7 = server.mock(|when, then| {
@@ -294,7 +288,7 @@ mod tests {
                 .path("/api/ipam/vlan-groups/5/available-vlans/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().available_vlans_in_group(5).await;
+        let _ = client.ipam().list_available_vlans_in_group(5).await;
         mock7.assert();
 
         let mock8 = server.mock(|when, then| {
@@ -303,10 +297,7 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({"name": "test-vlan"})];
-        let _ = client
-            .ipam()
-            .create_available_vlans_in_group(5, &body)
-            .await;
+        let _ = client.ipam().allocate_vlans_in_group(5, &body).await;
         mock8.assert();
 
         let mock9 = server.mock(|when, then| {
@@ -314,7 +305,7 @@ mod tests {
                 .path("/api/ipam/asn-ranges/3/available-asns/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().available_asns_in_range(3).await;
+        let _ = client.ipam().list_available_asns_in_range(3).await;
         mock9.assert();
 
         let mock10 = server.mock(|when, then| {
@@ -323,7 +314,7 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({})];
-        let _ = client.ipam().create_available_asns_in_range(3, &body).await;
+        let _ = client.ipam().allocate_asns_in_range(3, &body).await;
         mock10.assert();
     }
 }
