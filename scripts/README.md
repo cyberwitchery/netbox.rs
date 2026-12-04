@@ -53,6 +53,12 @@ notes about the generator:
   fields whose choices netbox's `FIELD_CHOICES` setting can replace or extend
   (`CONFIGURABLE_CHOICES`)
 - injects crate-level allow attributes in `crates/netbox-openapi/src/lib.rs`
+- writes `crates/netbox-openapi/src/generic_fk.rs` from the template
+  `scripts/templates/generic_fk.rs`, replacing its `// @GENERIC_FK_FIELDS@` line
+  with one row per generic foreign key in the schema's write requests
+- routes array query parameters in `src/apis/*_api.rs` through `query_multi` and
+  `query_csv`, which it appends to `src/apis/mod.rs` from
+  `scripts/templates/query_helpers.rs`
 - normalizes generated `Cargo.toml` for `rustls-tls`
 
 ## update for a new netbox version
