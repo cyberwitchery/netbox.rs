@@ -306,7 +306,7 @@ async fn run_smoke(client: &Client, created: &mut Created) -> Result<()> {
     assert!(schema.contains_key("openapi"), "schema missing openapi");
 
     eprintln!("smoke: users config endpoint");
-    let _config = client.users().config().await?;
+    let _config = client.users().get_config().await?;
 
     eprintln!("smoke: openapi status");
     let openapi = client.openapi_config()?;
@@ -496,7 +496,10 @@ async fn run_smoke(client: &Client, created: &mut Created) -> Result<()> {
     // smoke test for availability endpoints
     if let Some(prefix_id) = created.prefix_id {
         eprintln!("smoke: available IPs in prefix");
-        let available = client.ipam().available_ips_in_prefix(prefix_id).await?;
+        let available = client
+            .ipam()
+            .list_available_ips_in_prefix(prefix_id)
+            .await?;
         assert!(
             !available.is_empty(),
             "expected at least one available IP in prefix"
@@ -505,7 +508,7 @@ async fn run_smoke(client: &Client, created: &mut Created) -> Result<()> {
         eprintln!("smoke: available child prefixes in prefix");
         let _available_prefixes = client
             .ipam()
-            .available_prefixes_in_prefix(prefix_id)
+            .list_available_prefixes_in_prefix(prefix_id)
             .await?;
         // may be empty for /24, that's ok
     }

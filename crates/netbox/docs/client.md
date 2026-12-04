@@ -367,7 +367,7 @@ use netbox::{Client, ClientConfig};
 let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
 let devices = client
     .dcim()
-    .connected_device("leaf-01", "Ethernet1")
+    .get_connected_device("leaf-01", "Ethernet1")
     .await?;
 println!("{}", devices.len());
 # Ok(())
@@ -398,16 +398,16 @@ use netbox::{Client, ClientConfig};
 let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
 
 // list available IPs in a prefix
-let available = client.ipam().available_ips_in_prefix(1).await?;
+let available = client.ipam().list_available_ips_in_prefix(1).await?;
 println!("{} IPs available", available.len());
 
 // allocate IPs from a prefix
 let requests = vec![serde_json::json!({"description": "allocated via api"})];
-let created = client.ipam().create_available_ips_in_prefix(1, &requests).await?;
+let created = client.ipam().allocate_ips_in_prefix(1, &requests).await?;
 println!("created {} IPs", created.len());
 
 // list available VLANs in a group
-let vlans = client.ipam().available_vlans_in_group(1).await?;
+let vlans = client.ipam().list_available_vlans_in_group(1).await?;
 println!("{} VLANs available", vlans.len());
 # Ok(())
 # }

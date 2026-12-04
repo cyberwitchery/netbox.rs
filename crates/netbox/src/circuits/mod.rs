@@ -19,7 +19,7 @@
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! # let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
 //! // get paths for a circuit termination
-//! let paths = client.circuits().circuit_termination_paths(10).await?;
+//! let paths = client.circuits().list_circuit_termination_paths(10).await?;
 //! # Ok(())
 //! # }
 //! ```
@@ -45,7 +45,7 @@ mod tests {
                 .path("/api/circuits/circuit-terminations/42/paths/");
             then.status(200).json_body(json!({}));
         });
-        let _ = client.circuits().circuit_termination_paths(42).await;
+        let _ = client.circuits().list_circuit_termination_paths(42).await;
         mock1.assert();
 
         let mock2 = server.mock(|when, then| {
@@ -55,7 +55,7 @@ mod tests {
         });
         let _ = client
             .circuits()
-            .virtual_circuit_termination_paths(10)
+            .list_virtual_circuit_termination_paths(10)
             .await;
         mock2.assert();
     }
@@ -89,14 +89,14 @@ impl CircuitsApi {
     }
 
     /// get paths for a circuit termination.
-    pub async fn circuit_termination_paths(&self, id: i64) -> Result<CircuitTermination> {
+    pub async fn list_circuit_termination_paths(&self, id: i64) -> Result<CircuitTermination> {
         self.client
             .get(&format!("circuits/circuit-terminations/{}/paths/", id))
             .await
     }
 
     /// get paths for a virtual circuit termination.
-    pub async fn virtual_circuit_termination_paths(
+    pub async fn list_virtual_circuit_termination_paths(
         &self,
         id: i64,
     ) -> Result<VirtualCircuitTermination> {

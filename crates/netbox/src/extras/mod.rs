@@ -76,7 +76,7 @@ impl ExtrasApi {
     }
 
     /// fetch the current dashboard configuration.
-    pub async fn dashboard(&self) -> Result<Dashboard> {
+    pub async fn get_dashboard(&self) -> Result<Dashboard> {
         self.client.get("extras/dashboard/").await
     }
 
@@ -131,7 +131,7 @@ impl ExtrasApi {
     }
 
     /// get choices for a custom field choice set.
-    pub async fn custom_field_choices(&self, id: i64) -> Result<CustomFieldChoiceSet> {
+    pub async fn list_custom_field_choices(&self, id: i64) -> Result<CustomFieldChoiceSet> {
         self.client
             .get(&format!("extras/custom-field-choice-sets/{}/choices/", id))
             .await
@@ -230,7 +230,7 @@ mod tests {
                 .path("/api/extras/custom-field-choice-sets/1/choices/");
             then.status(200).json_body(json!({}));
         });
-        let _ = client.extras().custom_field_choices(1).await;
+        let _ = client.extras().list_custom_field_choices(1).await;
         mock6.assert();
     }
 }

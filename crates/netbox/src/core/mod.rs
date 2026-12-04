@@ -61,24 +61,24 @@ impl CoreApi {
     }
 
     /// fetch the background queues summary.
-    pub async fn background_queues(&self) -> Result<BackgroundQueue> {
+    pub async fn list_background_queues(&self) -> Result<BackgroundQueue> {
         self.client.get("core/background-queues/").await
     }
 
     /// fetch a background queue summary by name.
-    pub async fn background_queue(&self, name: &str) -> Result<BackgroundQueue> {
+    pub async fn get_background_queue(&self, name: &str) -> Result<BackgroundQueue> {
         self.client
             .get(&format!("core/background-queues/{}/", name))
             .await
     }
 
     /// fetch the background workers summary.
-    pub async fn background_workers(&self) -> Result<BackgroundWorker> {
+    pub async fn list_background_workers(&self) -> Result<BackgroundWorker> {
         self.client.get("core/background-workers/").await
     }
 
     /// fetch a background worker summary by name.
-    pub async fn background_worker(&self, name: &str) -> Result<BackgroundWorker> {
+    pub async fn get_background_worker(&self, name: &str) -> Result<BackgroundWorker> {
         self.client
             .get(&format!("core/background-workers/{}/", name))
             .await
