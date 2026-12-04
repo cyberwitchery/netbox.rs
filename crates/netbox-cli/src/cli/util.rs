@@ -1,4 +1,5 @@
-use crate::{ApiClient, GraphqlInput, JsonInput, JsonInputOptional};
+use super::commands::{GraphqlInput, JsonInput, JsonInputOptional};
+use crate::ApiClient;
 use reqwest::Method;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
