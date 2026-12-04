@@ -29,39 +29,25 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 use serde_json::Value;
 use std::collections::HashMap;
 
 /// background queue summary model.
 pub type BackgroundQueue = HashMap<String, Value>;
-/// background task model.
-pub type BackgroundTask = crate::models::BackgroundTask;
 /// background worker summary model.
 pub type BackgroundWorker = HashMap<String, Value>;
-/// data file model.
-pub type DataFile = crate::models::DataFile;
-/// data source model.
-pub type DataSource = crate::models::DataSource;
-/// job model.
-pub type Job = crate::models::Job;
-/// object change model.
-pub type ObjectChange = crate::models::ObjectChange;
-/// object type model.
-pub type ObjectType = crate::models::ObjectType;
 
-/// resource for background tasks.
-pub type BackgroundTasksApi = Resource<crate::models::BackgroundTask>;
-/// resource for data files.
-pub type DataFilesApi = Resource<crate::models::DataFile>;
-/// resource for data sources.
-pub type DataSourcesApi = Resource<crate::models::DataSource>;
-/// resource for jobs.
-pub type JobsApi = Resource<crate::models::Job>;
-/// resource for object changes.
-pub type ObjectChangesApi = Resource<crate::models::ObjectChange>;
-/// resource for object types.
-pub type ObjectTypesApi = Resource<crate::models::ObjectType>;
+resources! {
+    CoreApi(models) {
+        background_tasks: BackgroundTasksApi = "core/background-tasks/", "background tasks", BackgroundTask "background task";
+        data_files: DataFilesApi = "core/data-files/", "data files", DataFile "data file";
+        data_sources: DataSourcesApi = "core/data-sources/", "data sources", DataSource "data source";
+        jobs: JobsApi = "core/jobs/", "jobs", Job "job";
+        object_changes: ObjectChangesApi = "core/object-changes/", "object changes", ObjectChange "object change";
+        object_types: ObjectTypesApi = "core/object-types/", "object types", ObjectType "object type";
+    }
+}
 
 /// api for core endpoints.
 #[derive(Clone)]
@@ -86,11 +72,6 @@ impl CoreApi {
             .await
     }
 
-    /// returns the background tasks resource.
-    pub fn background_tasks(&self) -> BackgroundTasksApi {
-        Resource::new(self.client.clone(), "core/background-tasks/")
-    }
-
     /// fetch the background workers summary.
     pub async fn background_workers(&self) -> Result<BackgroundWorker> {
         self.client.get("core/background-workers/").await
@@ -101,31 +82,6 @@ impl CoreApi {
         self.client
             .get(&format!("core/background-workers/{}/", name))
             .await
-    }
-
-    /// returns the data files resource.
-    pub fn data_files(&self) -> DataFilesApi {
-        Resource::new(self.client.clone(), "core/data-files/")
-    }
-
-    /// returns the data sources resource.
-    pub fn data_sources(&self) -> DataSourcesApi {
-        Resource::new(self.client.clone(), "core/data-sources/")
-    }
-
-    /// returns the jobs resource.
-    pub fn jobs(&self) -> JobsApi {
-        Resource::new(self.client.clone(), "core/jobs/")
-    }
-
-    /// returns the object changes resource.
-    pub fn object_changes(&self) -> ObjectChangesApi {
-        Resource::new(self.client.clone(), "core/object-changes/")
-    }
-
-    /// returns the object types resource.
-    pub fn object_types(&self) -> ObjectTypesApi {
-        Resource::new(self.client.clone(), "core/object-types/")
     }
 
     /// enqueue a background task.

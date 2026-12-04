@@ -26,7 +26,7 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 
 #[cfg(test)]
 mod tests {
@@ -61,51 +61,21 @@ mod tests {
     }
 }
 
-/// circuit model.
-pub type Circuit = crate::models::Circuit;
-/// circuit termination model.
-pub type CircuitTermination = crate::models::CircuitTermination;
-/// circuit type model.
-pub type CircuitType = crate::models::CircuitType;
-/// circuit group model.
-pub type CircuitGroup = crate::models::CircuitGroup;
-/// circuit group assignment model.
-pub type CircuitGroupAssignment = crate::models::CircuitGroupAssignment;
-/// provider model.
-pub type Provider = crate::models::Provider;
-/// provider network model.
-pub type ProviderNetwork = crate::models::ProviderNetwork;
-/// provider account model.
-pub type ProviderAccount = crate::models::ProviderAccount;
-/// virtual circuit model.
-pub type VirtualCircuit = crate::models::VirtualCircuit;
-/// virtual circuit termination model.
-pub type VirtualCircuitTermination = crate::models::VirtualCircuitTermination;
-/// virtual circuit type model.
-pub type VirtualCircuitType = crate::models::VirtualCircuitType;
-
-/// resource for circuit group assignments.
-pub type CircuitGroupAssignmentsApi = Resource<crate::models::CircuitGroupAssignment>;
-/// resource for circuit groups.
-pub type CircuitGroupsApi = Resource<crate::models::CircuitGroup>;
-/// resource for circuit terminations.
-pub type CircuitTerminationsApi = Resource<crate::models::CircuitTermination>;
-/// resource for circuit types.
-pub type CircuitTypesApi = Resource<crate::models::CircuitType>;
-/// resource for circuits.
-pub type CircuitsResource = Resource<crate::models::Circuit>;
-/// resource for provider accounts.
-pub type ProviderAccountsApi = Resource<crate::models::ProviderAccount>;
-/// resource for provider networks.
-pub type ProviderNetworksApi = Resource<crate::models::ProviderNetwork>;
-/// resource for providers.
-pub type ProvidersApi = Resource<crate::models::Provider>;
-/// resource for virtual circuit terminations.
-pub type VirtualCircuitTerminationsApi = Resource<crate::models::VirtualCircuitTermination>;
-/// resource for virtual circuit types.
-pub type VirtualCircuitTypesApi = Resource<crate::models::VirtualCircuitType>;
-/// resource for virtual circuits.
-pub type VirtualCircuitsApi = Resource<crate::models::VirtualCircuit>;
+resources! {
+    CircuitsApi(models) {
+        circuit_group_assignments: CircuitGroupAssignmentsApi = "circuits/circuit-group-assignments/", "circuit group assignments", CircuitGroupAssignment "circuit group assignment";
+        circuit_groups: CircuitGroupsApi = "circuits/circuit-groups/", "circuit groups", CircuitGroup "circuit group";
+        circuit_terminations: CircuitTerminationsApi = "circuits/circuit-terminations/", "circuit terminations", CircuitTermination "circuit termination";
+        circuit_types: CircuitTypesApi = "circuits/circuit-types/", "circuit types", CircuitType "circuit type";
+        circuits: CircuitsResource = "circuits/circuits/", "circuits", Circuit "circuit";
+        provider_accounts: ProviderAccountsApi = "circuits/provider-accounts/", "provider accounts", ProviderAccount "provider account";
+        provider_networks: ProviderNetworksApi = "circuits/provider-networks/", "provider networks", ProviderNetwork "provider network";
+        providers: ProvidersApi = "circuits/providers/", "providers", Provider "provider";
+        virtual_circuit_terminations: VirtualCircuitTerminationsApi = "circuits/virtual-circuit-terminations/", "virtual circuit terminations", VirtualCircuitTermination "virtual circuit termination";
+        virtual_circuit_types: VirtualCircuitTypesApi = "circuits/virtual-circuit-types/", "virtual circuit types", VirtualCircuitType "virtual circuit type";
+        virtual_circuits: VirtualCircuitsApi = "circuits/virtual-circuits/", "virtual circuits", VirtualCircuit "virtual circuit";
+    }
+}
 
 /// api for circuits endpoints.
 #[derive(Clone)]
@@ -116,64 +86,6 @@ pub struct CircuitsApi {
 impl CircuitsApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the circuit group assignments resource.
-    pub fn circuit_group_assignments(&self) -> CircuitGroupAssignmentsApi {
-        Resource::new(self.client.clone(), "circuits/circuit-group-assignments/")
-    }
-
-    /// returns the circuit groups resource.
-    pub fn circuit_groups(&self) -> CircuitGroupsApi {
-        Resource::new(self.client.clone(), "circuits/circuit-groups/")
-    }
-
-    /// returns the circuit terminations resource.
-    pub fn circuit_terminations(&self) -> CircuitTerminationsApi {
-        Resource::new(self.client.clone(), "circuits/circuit-terminations/")
-    }
-
-    /// returns the circuit types resource.
-    pub fn circuit_types(&self) -> CircuitTypesApi {
-        Resource::new(self.client.clone(), "circuits/circuit-types/")
-    }
-
-    /// returns the circuits resource.
-    pub fn circuits(&self) -> CircuitsResource {
-        Resource::new(self.client.clone(), "circuits/circuits/")
-    }
-
-    /// returns the provider accounts resource.
-    pub fn provider_accounts(&self) -> ProviderAccountsApi {
-        Resource::new(self.client.clone(), "circuits/provider-accounts/")
-    }
-
-    /// returns the provider networks resource.
-    pub fn provider_networks(&self) -> ProviderNetworksApi {
-        Resource::new(self.client.clone(), "circuits/provider-networks/")
-    }
-
-    /// returns the providers resource.
-    pub fn providers(&self) -> ProvidersApi {
-        Resource::new(self.client.clone(), "circuits/providers/")
-    }
-
-    /// returns the virtual circuit terminations resource.
-    pub fn virtual_circuit_terminations(&self) -> VirtualCircuitTerminationsApi {
-        Resource::new(
-            self.client.clone(),
-            "circuits/virtual-circuit-terminations/",
-        )
-    }
-
-    /// returns the virtual circuit types resource.
-    pub fn virtual_circuit_types(&self) -> VirtualCircuitTypesApi {
-        Resource::new(self.client.clone(), "circuits/virtual-circuit-types/")
-    }
-
-    /// returns the virtual circuits resource.
-    pub fn virtual_circuits(&self) -> VirtualCircuitsApi {
-        Resource::new(self.client.clone(), "circuits/virtual-circuits/")
     }
 
     /// get paths for a circuit termination.

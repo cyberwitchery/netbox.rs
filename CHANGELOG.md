@@ -10,6 +10,7 @@ this release captures the current state of the project. no prior published state
 - `GraphqlApi::query_typed` deserializes a graphql query's result into your own type, and the http client in `Client::openapi_config` sends the configured user agent and `content-type: application/json` by default, like the hand-written client. `Authorization` stays out of its defaults (fixes #105)
 - **breaking:** `Resource::get`, `update`, `patch` and `delete`, `BulkUpdate`, `BulkDelete`, the special endpoints (`available_ips_in_prefix`, `trace_interface`, `sync_config_template`, `merge_branch`, ...) and the branching plugin's `Branch`, `BranchEvent` and `ChangeDiff` take `i64` ids instead of `u64`, like the generated models, so an id read from a response goes back without a cast (fixes #103)
 - **breaking:** the hand-written request structs (`CreateDeviceRequest`, `UpdateTunnelRequest`, `PatchSiteFieldsRequest`, ..., and the branching plugin's `WritableBranchRequest`) are removed; send the generated `netbox::models` requests (`WritableDeviceRequest`, `PatchedWritableTunnelRequest`, ...) or, for a branch, any serializable map. `CommitRequest` stays (fixes #101)
+- each app api (`DcimApi`, `IpamApi`, ...) has a `RESOURCE_PATHS` const with the paths of its resource accessors (refs #106)
 
 ### cli
 - an id argument above `i64::MAX` is refused instead of being sent; negative ids are still refused (fixes #103)

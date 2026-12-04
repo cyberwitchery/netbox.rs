@@ -32,7 +32,7 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 use serde::Serialize;
 
 /// available IP model.
@@ -43,52 +43,29 @@ pub type AvailablePrefix = crate::models::AvailablePrefix;
 pub type AvailableAsn = crate::models::AvailableAsn;
 /// available VLAN model.
 pub type AvailableVlan = crate::models::AvailableVlan;
-/// ASN model.
-pub type Asn = crate::models::Asn;
-/// VLAN model.
-pub type Vlan = crate::models::Vlan;
 
-/// IP address model.
-pub type IpAddress = crate::models::IpAddress;
-/// prefix model.
-pub type Prefix = crate::models::Prefix;
-
-/// resource for aggregates.
-pub type AggregatesApi = Resource<crate::models::Aggregate>;
-/// resource for ASN ranges.
-pub type AsnRangesApi = Resource<crate::models::AsnRange>;
-/// resource for ASNs.
-pub type AsnsApi = Resource<crate::models::Asn>;
-/// resource for FHRP group assignments.
-pub type FhrpGroupAssignmentsApi = Resource<crate::models::FhrpGroupAssignment>;
-/// resource for FHRP groups.
-pub type FhrpGroupsApi = Resource<crate::models::FhrpGroup>;
-/// resource for IP addresses.
-pub type IpAddressesApi = Resource<crate::models::IpAddress>;
-/// resource for IP ranges.
-pub type IpRangesApi = Resource<crate::models::IpRange>;
-/// resource for prefixes.
-pub type PrefixesApi = Resource<crate::models::Prefix>;
-/// resource for RIRs.
-pub type RirsApi = Resource<crate::models::Rir>;
-/// resource for roles.
-pub type RolesApi = Resource<crate::models::Role>;
-/// resource for route targets.
-pub type RouteTargetsApi = Resource<crate::models::RouteTarget>;
-/// resource for service templates.
-pub type ServiceTemplatesApi = Resource<crate::models::ServiceTemplate>;
-/// resource for services.
-pub type ServicesApi = Resource<crate::models::Service>;
-/// resource for VLAN groups.
-pub type VlanGroupsApi = Resource<crate::models::VlanGroup>;
-/// resource for VLAN translation policies.
-pub type VlanTranslationPoliciesApi = Resource<crate::models::VlanTranslationPolicy>;
-/// resource for VLAN translation rules.
-pub type VlanTranslationRulesApi = Resource<crate::models::VlanTranslationRule>;
-/// resource for VLANs.
-pub type VlansApi = Resource<crate::models::Vlan>;
-/// resource for VRFs.
-pub type VrfsApi = Resource<crate::models::Vrf>;
+resources! {
+    IpamApi(models) {
+        aggregates: AggregatesApi = "ipam/aggregates/", "aggregates", Aggregate;
+        asn_ranges: AsnRangesApi = "ipam/asn-ranges/", "ASN ranges", AsnRange;
+        asns: AsnsApi = "ipam/asns/", "ASNs", Asn "ASN";
+        fhrp_group_assignments: FhrpGroupAssignmentsApi = "ipam/fhrp-group-assignments/", "FHRP group assignments", FhrpGroupAssignment;
+        fhrp_groups: FhrpGroupsApi = "ipam/fhrp-groups/", "FHRP groups", FhrpGroup;
+        ip_addresses: IpAddressesApi = "ipam/ip-addresses/", "IP addresses", IpAddress "IP address";
+        ip_ranges: IpRangesApi = "ipam/ip-ranges/", "IP ranges", IpRange;
+        prefixes: PrefixesApi = "ipam/prefixes/", "prefixes", Prefix "prefix";
+        rirs: RirsApi = "ipam/rirs/", "RIRs", Rir;
+        roles: RolesApi = "ipam/roles/", "roles", Role;
+        route_targets: RouteTargetsApi = "ipam/route-targets/", "route targets", RouteTarget;
+        service_templates: ServiceTemplatesApi = "ipam/service-templates/", "service templates", ServiceTemplate;
+        services: ServicesApi = "ipam/services/", "services", Service;
+        vlan_groups: VlanGroupsApi = "ipam/vlan-groups/", "VLAN groups", VlanGroup;
+        vlan_translation_policies: VlanTranslationPoliciesApi = "ipam/vlan-translation-policies/", "VLAN translation policies", VlanTranslationPolicy;
+        vlan_translation_rules: VlanTranslationRulesApi = "ipam/vlan-translation-rules/", "VLAN translation rules", VlanTranslationRule;
+        vlans: VlansApi = "ipam/vlans/", "VLANs", Vlan "VLAN";
+        vrfs: VrfsApi = "ipam/vrfs/", "VRFs", Vrf;
+    }
+}
 
 /// api for ipam endpoints
 #[derive(Clone)]
@@ -99,96 +76,6 @@ pub struct IpamApi {
 impl IpamApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the aggregates resource.
-    pub fn aggregates(&self) -> AggregatesApi {
-        Resource::new(self.client.clone(), "ipam/aggregates/")
-    }
-
-    /// returns the ASN ranges resource.
-    pub fn asn_ranges(&self) -> AsnRangesApi {
-        Resource::new(self.client.clone(), "ipam/asn-ranges/")
-    }
-
-    /// returns the ASNs resource.
-    pub fn asns(&self) -> AsnsApi {
-        Resource::new(self.client.clone(), "ipam/asns/")
-    }
-
-    /// returns the FHRP group assignments resource.
-    pub fn fhrp_group_assignments(&self) -> FhrpGroupAssignmentsApi {
-        Resource::new(self.client.clone(), "ipam/fhrp-group-assignments/")
-    }
-
-    /// returns the FHRP groups resource.
-    pub fn fhrp_groups(&self) -> FhrpGroupsApi {
-        Resource::new(self.client.clone(), "ipam/fhrp-groups/")
-    }
-
-    /// returns the IP addresses resource.
-    pub fn ip_addresses(&self) -> IpAddressesApi {
-        Resource::new(self.client.clone(), "ipam/ip-addresses/")
-    }
-
-    /// returns the IP ranges resource.
-    pub fn ip_ranges(&self) -> IpRangesApi {
-        Resource::new(self.client.clone(), "ipam/ip-ranges/")
-    }
-
-    /// returns the prefixes resource.
-    pub fn prefixes(&self) -> PrefixesApi {
-        Resource::new(self.client.clone(), "ipam/prefixes/")
-    }
-
-    /// returns the RIRs resource.
-    pub fn rirs(&self) -> RirsApi {
-        Resource::new(self.client.clone(), "ipam/rirs/")
-    }
-
-    /// returns the roles resource.
-    pub fn roles(&self) -> RolesApi {
-        Resource::new(self.client.clone(), "ipam/roles/")
-    }
-
-    /// returns the route targets resource.
-    pub fn route_targets(&self) -> RouteTargetsApi {
-        Resource::new(self.client.clone(), "ipam/route-targets/")
-    }
-
-    /// returns the service templates resource.
-    pub fn service_templates(&self) -> ServiceTemplatesApi {
-        Resource::new(self.client.clone(), "ipam/service-templates/")
-    }
-
-    /// returns the services resource.
-    pub fn services(&self) -> ServicesApi {
-        Resource::new(self.client.clone(), "ipam/services/")
-    }
-
-    /// returns the VLAN groups resource.
-    pub fn vlan_groups(&self) -> VlanGroupsApi {
-        Resource::new(self.client.clone(), "ipam/vlan-groups/")
-    }
-
-    /// returns the VLAN translation policies resource.
-    pub fn vlan_translation_policies(&self) -> VlanTranslationPoliciesApi {
-        Resource::new(self.client.clone(), "ipam/vlan-translation-policies/")
-    }
-
-    /// returns the VLAN translation rules resource.
-    pub fn vlan_translation_rules(&self) -> VlanTranslationRulesApi {
-        Resource::new(self.client.clone(), "ipam/vlan-translation-rules/")
-    }
-
-    /// returns the VLANs resource.
-    pub fn vlans(&self) -> VlansApi {
-        Resource::new(self.client.clone(), "ipam/vlans/")
-    }
-
-    /// returns the VRFs resource.
-    pub fn vrfs(&self) -> VrfsApi {
-        Resource::new(self.client.clone(), "ipam/vrfs/")
     }
 
     /// list available IPs within a prefix.
