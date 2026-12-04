@@ -29,99 +29,40 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 
-/// bookmark model.
-pub type Bookmark = crate::models::Bookmark;
-/// config context profile model.
-pub type ConfigContextProfile = crate::models::ConfigContextProfile;
-/// config context model.
-pub type ConfigContext = crate::models::ConfigContext;
-/// config template model.
-pub type ConfigTemplate = crate::models::ConfigTemplate;
-/// custom field choice set model.
-pub type CustomFieldChoiceSet = crate::models::CustomFieldChoiceSet;
-/// custom field model.
-pub type CustomField = crate::models::CustomField;
-/// custom link model.
-pub type CustomLink = crate::models::CustomLink;
 /// dashboard model.
 pub type Dashboard = crate::models::Dashboard;
 /// dashboard request model.
 pub type DashboardRequest = crate::models::DashboardRequest;
 /// patched dashboard request model.
 pub type PatchedDashboardRequest = crate::models::PatchedDashboardRequest;
-/// event rule model.
-pub type EventRule = crate::models::EventRule;
-/// export template model.
-pub type ExportTemplate = crate::models::ExportTemplate;
-/// image attachment model.
-pub type ImageAttachment = crate::models::ImageAttachment;
-/// journal entry model.
-pub type JournalEntry = crate::models::JournalEntry;
-/// notification group model.
-pub type NotificationGroup = crate::models::NotificationGroup;
-/// notification model.
-pub type Notification = crate::models::Notification;
-/// object type model.
-pub type ObjectType = crate::models::ObjectType;
-/// saved filter model.
-pub type SavedFilter = crate::models::SavedFilter;
-/// script model.
-pub type Script = crate::models::Script;
-/// subscription model.
-pub type Subscription = crate::models::Subscription;
-/// table config model.
-pub type TableConfig = crate::models::TableConfig;
-/// tagged item model.
-pub type TaggedItem = crate::models::TaggedItem;
-/// tag model.
-pub type Tag = crate::models::Tag;
-/// webhook model.
-pub type Webhook = crate::models::Webhook;
 
-/// resource for bookmarks.
-pub type BookmarksApi = Resource<crate::models::Bookmark>;
-/// resource for config context profiles.
-pub type ConfigContextProfilesApi = Resource<crate::models::ConfigContextProfile>;
-/// resource for config contexts.
-pub type ConfigContextsApi = Resource<crate::models::ConfigContext>;
-/// resource for config templates.
-pub type ConfigTemplatesApi = Resource<crate::models::ConfigTemplate>;
-/// resource for custom field choice sets.
-pub type CustomFieldChoiceSetsApi = Resource<crate::models::CustomFieldChoiceSet>;
-/// resource for custom fields.
-pub type CustomFieldsApi = Resource<crate::models::CustomField>;
-/// resource for custom links.
-pub type CustomLinksApi = Resource<crate::models::CustomLink>;
-/// resource for event rules.
-pub type EventRulesApi = Resource<crate::models::EventRule>;
-/// resource for export templates.
-pub type ExportTemplatesApi = Resource<crate::models::ExportTemplate>;
-/// resource for image attachments.
-pub type ImageAttachmentsApi = Resource<crate::models::ImageAttachment>;
-/// resource for journal entries.
-pub type JournalEntriesApi = Resource<crate::models::JournalEntry>;
-/// resource for notification groups.
-pub type NotificationGroupsApi = Resource<crate::models::NotificationGroup>;
-/// resource for notifications.
-pub type NotificationsApi = Resource<crate::models::Notification>;
-/// resource for object types.
-pub type ObjectTypesApi = Resource<crate::models::ObjectType>;
-/// resource for saved filters.
-pub type SavedFiltersApi = Resource<crate::models::SavedFilter>;
-/// resource for scripts.
-pub type ScriptsApi = Resource<crate::models::Script>;
-/// resource for subscriptions.
-pub type SubscriptionsApi = Resource<crate::models::Subscription>;
-/// resource for table configs.
-pub type TableConfigsApi = Resource<crate::models::TableConfig>;
-/// resource for tagged objects.
-pub type TaggedObjectsApi = Resource<crate::models::TaggedItem>;
-/// resource for tags.
-pub type TagsApi = Resource<crate::models::Tag>;
-/// resource for webhooks.
-pub type WebhooksApi = Resource<crate::models::Webhook>;
+resources! {
+    ExtrasApi(models) {
+        bookmarks: BookmarksApi = "extras/bookmarks/", "bookmarks", Bookmark "bookmark";
+        config_context_profiles: ConfigContextProfilesApi = "extras/config-context-profiles/", "config context profiles", ConfigContextProfile "config context profile";
+        config_contexts: ConfigContextsApi = "extras/config-contexts/", "config contexts", ConfigContext "config context";
+        config_templates: ConfigTemplatesApi = "extras/config-templates/", "config templates", ConfigTemplate "config template";
+        custom_field_choice_sets: CustomFieldChoiceSetsApi = "extras/custom-field-choice-sets/", "custom field choice sets", CustomFieldChoiceSet "custom field choice set";
+        custom_fields: CustomFieldsApi = "extras/custom-fields/", "custom fields", CustomField "custom field";
+        custom_links: CustomLinksApi = "extras/custom-links/", "custom links", CustomLink "custom link";
+        event_rules: EventRulesApi = "extras/event-rules/", "event rules", EventRule "event rule";
+        export_templates: ExportTemplatesApi = "extras/export-templates/", "export templates", ExportTemplate "export template";
+        image_attachments: ImageAttachmentsApi = "extras/image-attachments/", "image attachments", ImageAttachment "image attachment";
+        journal_entries: JournalEntriesApi = "extras/journal-entries/", "journal entries", JournalEntry "journal entry";
+        notification_groups: NotificationGroupsApi = "extras/notification-groups/", "notification groups", NotificationGroup "notification group";
+        notifications: NotificationsApi = "extras/notifications/", "notifications", Notification "notification";
+        object_types: ObjectTypesApi = "extras/object-types/", "object types", ObjectType "object type";
+        saved_filters: SavedFiltersApi = "extras/saved-filters/", "saved filters", SavedFilter "saved filter";
+        scripts: ScriptsApi = "extras/scripts/", "scripts", Script "script";
+        subscriptions: SubscriptionsApi = "extras/subscriptions/", "subscriptions", Subscription "subscription";
+        table_configs: TableConfigsApi = "extras/table-configs/", "table configs", TableConfig "table config";
+        tagged_objects: TaggedObjectsApi = "extras/tagged-objects/", "tagged objects", TaggedItem "tagged item";
+        tags: TagsApi = "extras/tags/", "tags", Tag "tag";
+        webhooks: WebhooksApi = "extras/webhooks/", "webhooks", Webhook "webhook";
+    }
+}
 
 /// api for extras endpoints.
 #[derive(Clone)]
@@ -132,41 +73,6 @@ pub struct ExtrasApi {
 impl ExtrasApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the bookmarks resource.
-    pub fn bookmarks(&self) -> BookmarksApi {
-        Resource::new(self.client.clone(), "extras/bookmarks/")
-    }
-
-    /// returns the config context profiles resource.
-    pub fn config_context_profiles(&self) -> ConfigContextProfilesApi {
-        Resource::new(self.client.clone(), "extras/config-context-profiles/")
-    }
-
-    /// returns the config contexts resource.
-    pub fn config_contexts(&self) -> ConfigContextsApi {
-        Resource::new(self.client.clone(), "extras/config-contexts/")
-    }
-
-    /// returns the config templates resource.
-    pub fn config_templates(&self) -> ConfigTemplatesApi {
-        Resource::new(self.client.clone(), "extras/config-templates/")
-    }
-
-    /// returns the custom field choice sets resource.
-    pub fn custom_field_choice_sets(&self) -> CustomFieldChoiceSetsApi {
-        Resource::new(self.client.clone(), "extras/custom-field-choice-sets/")
-    }
-
-    /// returns the custom fields resource.
-    pub fn custom_fields(&self) -> CustomFieldsApi {
-        Resource::new(self.client.clone(), "extras/custom-fields/")
-    }
-
-    /// returns the custom links resource.
-    pub fn custom_links(&self) -> CustomLinksApi {
-        Resource::new(self.client.clone(), "extras/custom-links/")
     }
 
     /// fetch the current dashboard configuration.
@@ -187,76 +93,6 @@ impl ExtrasApi {
     /// delete the current dashboard configuration.
     pub async fn delete_dashboard(&self) -> Result<()> {
         self.client.delete("extras/dashboard/").await
-    }
-
-    /// returns the event rules resource.
-    pub fn event_rules(&self) -> EventRulesApi {
-        Resource::new(self.client.clone(), "extras/event-rules/")
-    }
-
-    /// returns the export templates resource.
-    pub fn export_templates(&self) -> ExportTemplatesApi {
-        Resource::new(self.client.clone(), "extras/export-templates/")
-    }
-
-    /// returns the image attachments resource.
-    pub fn image_attachments(&self) -> ImageAttachmentsApi {
-        Resource::new(self.client.clone(), "extras/image-attachments/")
-    }
-
-    /// returns the journal entries resource.
-    pub fn journal_entries(&self) -> JournalEntriesApi {
-        Resource::new(self.client.clone(), "extras/journal-entries/")
-    }
-
-    /// returns the notification groups resource.
-    pub fn notification_groups(&self) -> NotificationGroupsApi {
-        Resource::new(self.client.clone(), "extras/notification-groups/")
-    }
-
-    /// returns the notifications resource.
-    pub fn notifications(&self) -> NotificationsApi {
-        Resource::new(self.client.clone(), "extras/notifications/")
-    }
-
-    /// returns the object types resource.
-    pub fn object_types(&self) -> ObjectTypesApi {
-        Resource::new(self.client.clone(), "extras/object-types/")
-    }
-
-    /// returns the saved filters resource.
-    pub fn saved_filters(&self) -> SavedFiltersApi {
-        Resource::new(self.client.clone(), "extras/saved-filters/")
-    }
-
-    /// returns the scripts resource.
-    pub fn scripts(&self) -> ScriptsApi {
-        Resource::new(self.client.clone(), "extras/scripts/")
-    }
-
-    /// returns the subscriptions resource.
-    pub fn subscriptions(&self) -> SubscriptionsApi {
-        Resource::new(self.client.clone(), "extras/subscriptions/")
-    }
-
-    /// returns the table configs resource.
-    pub fn table_configs(&self) -> TableConfigsApi {
-        Resource::new(self.client.clone(), "extras/table-configs/")
-    }
-
-    /// returns the tagged objects resource.
-    pub fn tagged_objects(&self) -> TaggedObjectsApi {
-        Resource::new(self.client.clone(), "extras/tagged-objects/")
-    }
-
-    /// returns the tags resource.
-    pub fn tags(&self) -> TagsApi {
-        Resource::new(self.client.clone(), "extras/tags/")
-    }
-
-    /// returns the webhooks resource.
-    pub fn webhooks(&self) -> WebhooksApi {
-        Resource::new(self.client.clone(), "extras/webhooks/")
     }
 
     /// sync a config context from its data source.

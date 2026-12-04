@@ -166,6 +166,37 @@ where
     }
 }
 
+/// `Api(module) { accessor: Alias = "path", "nouns", Model ["model noun"]; }` generates each
+/// `Alias` of `Resource<crate::module::Model>`, its accessor on `Api` and, given a model noun, a `Model` alias.
+macro_rules! resources {
+    ($api:ident($models:ident) {
+        $($accessor:ident: $alias:ident = $path:literal, $noun:literal, $model:ident $($model_noun:literal)?;)*
+    }) => {
+        $($(
+            #[doc = concat!($model_noun, " model.")]
+            pub type $model = $crate::$models::$model;
+        )?)*
+
+        $(
+            #[doc = concat!("resource for ", $noun, ".")]
+            pub type $alias = $crate::resource::Resource<$crate::$models::$model>;
+        )*
+
+        impl $api {
+            /// paths of the resource accessors, in declaration order, relative to `/api/`.
+            pub const RESOURCE_PATHS: &'static [&'static str] = &[$($path),*];
+
+            $(
+                #[doc = concat!("returns the ", $noun, " resource.")]
+                pub fn $accessor(&self) -> $alias {
+                    $crate::resource::Resource::new(self.client.clone(), $path)
+                }
+            )*
+        }
+    };
+}
+pub(crate) use resources;
+
 #[cfg(test)]
 mod tests {
     use super::*;

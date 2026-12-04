@@ -61,12 +61,16 @@ once netbox is running locally:
 
 ## api wrapper patterns
 
-when adding a new endpoint wrapper in `crates/netbox/src/{dcim,ipam}/`:
-- provide `list`, `paginate`, `get`, `create`, `patch`, `delete`.
+a crud resource is one line in the `resources!` block of its app's `crates/netbox/src/<app>/mod.rs`:
+`accessor: AccessorApi = "app/path/", "plural noun", Model "model noun";`.
+- it generates the `Resource` alias, the accessor and the path the cli lists.
+- the model noun is optional; given one, the module also exports `Model`.
+- add an `assert_path` line for it to the module's `*_accessors_return_expected_paths` test.
+
+special endpoints (traces, available ips, sync, ...) are methods on the app's api struct:
 - use `QueryBuilder` for filters; accept `Option<QueryBuilder>` in list/paginate.
 - return `Page<T>` for list and `Result<T>` for single-item endpoints.
 - keep signatures consistent.
-- update `mod.rs` to export the api type and request/response structs.
 - note: `Resource::paginate` returns `Result<Paginator<T>>`.
 
 ## documentation expectations

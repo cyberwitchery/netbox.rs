@@ -26,7 +26,7 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 
 #[cfg(test)]
 mod tests {
@@ -51,35 +51,20 @@ mod tests {
     }
 }
 
-/// cluster group model.
-pub type ClusterGroup = crate::models::ClusterGroup;
-/// cluster type model.
-pub type ClusterType = crate::models::ClusterType;
-/// cluster model.
-pub type Cluster = crate::models::Cluster;
-/// VM interface model.
-pub type VmInterface = crate::models::VmInterface;
-/// virtual disk model.
-pub type VirtualDisk = crate::models::VirtualDisk;
 /// virtual machine model with config context.
 pub type VirtualMachine = crate::models::VirtualMachine;
-/// virtual machine type model.
-pub type VirtualMachineType = crate::models::VirtualMachineType;
 
-/// resource for cluster groups.
-pub type ClusterGroupsApi = Resource<crate::models::ClusterGroup>;
-/// resource for cluster types.
-pub type ClusterTypesApi = Resource<crate::models::ClusterType>;
-/// resource for clusters.
-pub type ClustersApi = Resource<crate::models::Cluster>;
-/// resource for VM interfaces.
-pub type VmInterfacesApi = Resource<crate::models::VmInterface>;
-/// resource for virtual disks.
-pub type VirtualDisksApi = Resource<crate::models::VirtualDisk>;
-/// resource for virtual machine types.
-pub type VirtualMachineTypesApi = Resource<crate::models::VirtualMachineType>;
-/// resource for virtual machines.
-pub type VirtualMachinesApi = Resource<crate::models::VirtualMachine>;
+resources! {
+    VirtualizationApi(models) {
+        cluster_groups: ClusterGroupsApi = "virtualization/cluster-groups/", "cluster groups", ClusterGroup "cluster group";
+        cluster_types: ClusterTypesApi = "virtualization/cluster-types/", "cluster types", ClusterType "cluster type";
+        clusters: ClustersApi = "virtualization/clusters/", "clusters", Cluster "cluster";
+        interfaces: VmInterfacesApi = "virtualization/interfaces/", "VM interfaces", VmInterface "VM interface";
+        virtual_disks: VirtualDisksApi = "virtualization/virtual-disks/", "virtual disks", VirtualDisk "virtual disk";
+        virtual_machine_types: VirtualMachineTypesApi = "virtualization/virtual-machine-types/", "virtual machine types", VirtualMachineType "virtual machine type";
+        virtual_machines: VirtualMachinesApi = "virtualization/virtual-machines/", "virtual machines", VirtualMachine;
+    }
+}
 
 /// api for virtualization endpoints.
 #[derive(Clone)]
@@ -90,41 +75,6 @@ pub struct VirtualizationApi {
 impl VirtualizationApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the cluster groups resource.
-    pub fn cluster_groups(&self) -> ClusterGroupsApi {
-        Resource::new(self.client.clone(), "virtualization/cluster-groups/")
-    }
-
-    /// returns the cluster types resource.
-    pub fn cluster_types(&self) -> ClusterTypesApi {
-        Resource::new(self.client.clone(), "virtualization/cluster-types/")
-    }
-
-    /// returns the clusters resource.
-    pub fn clusters(&self) -> ClustersApi {
-        Resource::new(self.client.clone(), "virtualization/clusters/")
-    }
-
-    /// returns the VM interfaces resource.
-    pub fn interfaces(&self) -> VmInterfacesApi {
-        Resource::new(self.client.clone(), "virtualization/interfaces/")
-    }
-
-    /// returns the virtual disks resource.
-    pub fn virtual_disks(&self) -> VirtualDisksApi {
-        Resource::new(self.client.clone(), "virtualization/virtual-disks/")
-    }
-
-    /// returns the virtual machine types resource.
-    pub fn virtual_machine_types(&self) -> VirtualMachineTypesApi {
-        Resource::new(self.client.clone(), "virtualization/virtual-machine-types/")
-    }
-
-    /// returns the virtual machines resource.
-    pub fn virtual_machines(&self) -> VirtualMachinesApi {
-        Resource::new(self.client.clone(), "virtualization/virtual-machines/")
     }
 
     /// render a virtual machine's configuration.

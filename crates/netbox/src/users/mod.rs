@@ -13,33 +13,25 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 use serde_json::Value;
 use std::collections::HashMap;
 
 /// user config model.
 pub type UserConfig = HashMap<String, Value>;
-/// group model.
-pub type Group = crate::models::Group;
-/// object permission model.
-pub type ObjectPermission = crate::models::ObjectPermission;
-/// token model.
-pub type Token = crate::models::Token;
 /// token provision model.
 pub type TokenProvision = crate::models::TokenProvision;
 /// token provision request model.
 pub type TokenProvisionRequest = crate::models::TokenProvisionRequest;
-/// user model.
-pub type User = crate::models::User;
 
-/// resource for groups.
-pub type GroupsApi = Resource<crate::models::Group>;
-/// resource for permissions.
-pub type PermissionsApi = Resource<crate::models::ObjectPermission>;
-/// resource for tokens.
-pub type TokensApi = Resource<crate::models::Token>;
-/// resource for users.
-pub type UsersResource = Resource<crate::models::User>;
+resources! {
+    UsersApi(models) {
+        groups: GroupsApi = "users/groups/", "groups", Group "group";
+        permissions: PermissionsApi = "users/permissions/", "permissions", ObjectPermission "object permission";
+        tokens: TokensApi = "users/tokens/", "tokens", Token "token";
+        users: UsersResource = "users/users/", "users", User "user";
+    }
+}
 
 /// api for user endpoints.
 #[derive(Clone)]
@@ -57,29 +49,9 @@ impl UsersApi {
         self.client.get("users/config/").await
     }
 
-    /// returns the groups resource.
-    pub fn groups(&self) -> GroupsApi {
-        Resource::new(self.client.clone(), "users/groups/")
-    }
-
-    /// returns the permissions resource.
-    pub fn permissions(&self) -> PermissionsApi {
-        Resource::new(self.client.clone(), "users/permissions/")
-    }
-
-    /// returns the tokens resource.
-    pub fn tokens(&self) -> TokensApi {
-        Resource::new(self.client.clone(), "users/tokens/")
-    }
-
     /// provision a token using username/password credentials.
     pub async fn provision_token(&self, body: &TokenProvisionRequest) -> Result<TokenProvision> {
         self.client.post("users/tokens/provision/", body).await
-    }
-
-    /// returns the users resource.
-    pub fn users(&self) -> UsersResource {
-        Resource::new(self.client.clone(), "users/users/")
     }
 }
 

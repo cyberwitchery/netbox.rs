@@ -12,21 +12,15 @@
 //! ```
 
 use crate::Client;
-use crate::resource::Resource;
+use crate::resource::resources;
 
-/// wireless LAN group model.
-pub type WirelessLanGroup = crate::models::WirelessLanGroup;
-/// wireless LAN model.
-pub type WirelessLan = crate::models::WirelessLan;
-/// wireless link model.
-pub type WirelessLink = crate::models::WirelessLink;
-
-/// resource for wireless LAN groups.
-pub type WirelessLanGroupsApi = Resource<crate::models::WirelessLanGroup>;
-/// resource for wireless LANs.
-pub type WirelessLansApi = Resource<crate::models::WirelessLan>;
-/// resource for wireless links.
-pub type WirelessLinksApi = Resource<crate::models::WirelessLink>;
+resources! {
+    WirelessApi(models) {
+        wireless_lan_groups: WirelessLanGroupsApi = "wireless/wireless-lan-groups/", "wireless LAN groups", WirelessLanGroup "wireless LAN group";
+        wireless_lans: WirelessLansApi = "wireless/wireless-lans/", "wireless LANs", WirelessLan "wireless LAN";
+        wireless_links: WirelessLinksApi = "wireless/wireless-links/", "wireless links", WirelessLink "wireless link";
+    }
+}
 
 /// api for wireless endpoints.
 #[derive(Clone)]
@@ -37,21 +31,6 @@ pub struct WirelessApi {
 impl WirelessApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the wireless LAN groups resource.
-    pub fn wireless_lan_groups(&self) -> WirelessLanGroupsApi {
-        Resource::new(self.client.clone(), "wireless/wireless-lan-groups/")
-    }
-
-    /// returns the wireless LANs resource.
-    pub fn wireless_lans(&self) -> WirelessLansApi {
-        Resource::new(self.client.clone(), "wireless/wireless-lans/")
-    }
-
-    /// returns the wireless links resource.
-    pub fn wireless_links(&self) -> WirelessLinksApi {
-        Resource::new(self.client.clone(), "wireless/wireless-links/")
     }
 }
 

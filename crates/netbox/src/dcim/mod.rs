@@ -26,119 +26,64 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 use serde::Serialize;
-
-/// console port model.
-pub type ConsolePort = crate::models::ConsolePort;
-/// console server port model.
-pub type ConsoleServerPort = crate::models::ConsoleServerPort;
-/// interface model.
-pub type Interface = crate::models::Interface;
-/// power port model.
-pub type PowerPort = crate::models::PowerPort;
-/// power outlet model.
-pub type PowerOutlet = crate::models::PowerOutlet;
-/// power feed model.
-pub type PowerFeed = crate::models::PowerFeed;
 
 /// device model with config context.
 pub type Device = crate::models::Device;
 /// connected device model.
 pub type ConnectedDevice = crate::models::Device;
 
-/// resource for cable bundles.
-pub type CableBundlesApi = Resource<crate::models::CableBundle>;
-/// resource for cable terminations.
-pub type CableTerminationsApi = Resource<crate::models::CableTermination>;
-/// resource for cables.
-pub type CablesApi = Resource<crate::models::Cable>;
-/// resource for console port templates.
-pub type ConsolePortTemplatesApi = Resource<crate::models::ConsolePortTemplate>;
-/// resource for console ports.
-pub type ConsolePortsApi = Resource<crate::models::ConsolePort>;
-/// resource for console server port templates.
-pub type ConsoleServerPortTemplatesApi = Resource<crate::models::ConsoleServerPortTemplate>;
-/// resource for console server ports.
-pub type ConsoleServerPortsApi = Resource<crate::models::ConsoleServerPort>;
-/// resource for device bay templates.
-pub type DeviceBayTemplatesApi = Resource<crate::models::DeviceBayTemplate>;
-/// resource for device bays.
-pub type DeviceBaysApi = Resource<crate::models::DeviceBay>;
-/// resource for device roles.
-pub type DeviceRolesApi = Resource<crate::models::DeviceRole>;
-/// resource for device types.
-pub type DeviceTypesApi = Resource<crate::models::DeviceType>;
-/// resource for devices.
-pub type DevicesApi = Resource<crate::models::Device>;
-/// resource for front port templates.
-pub type FrontPortTemplatesApi = Resource<crate::models::FrontPortTemplate>;
-/// resource for front ports.
-pub type FrontPortsApi = Resource<crate::models::FrontPort>;
-/// resource for interface templates.
-pub type InterfaceTemplatesApi = Resource<crate::models::InterfaceTemplate>;
-/// resource for interfaces.
-pub type InterfacesApi = Resource<crate::models::Interface>;
-/// resource for inventory item roles.
-pub type InventoryItemRolesApi = Resource<crate::models::InventoryItemRole>;
-/// resource for inventory item templates.
-pub type InventoryItemTemplatesApi = Resource<crate::models::InventoryItemTemplate>;
-/// resource for inventory items.
-pub type InventoryItemsApi = Resource<crate::models::InventoryItem>;
-/// resource for locations.
-pub type LocationsApi = Resource<crate::models::Location>;
-/// resource for MAC addresses.
-pub type MacAddressesApi = Resource<crate::models::MacAddress>;
-/// resource for manufacturers.
-pub type ManufacturersApi = Resource<crate::models::Manufacturer>;
-/// resource for module bay templates.
-pub type ModuleBayTemplatesApi = Resource<crate::models::ModuleBayTemplate>;
-/// resource for module bays.
-pub type ModuleBaysApi = Resource<crate::models::ModuleBay>;
-/// resource for module type profiles.
-pub type ModuleTypeProfilesApi = Resource<crate::models::ModuleTypeProfile>;
-/// resource for module types.
-pub type ModuleTypesApi = Resource<crate::models::ModuleType>;
-/// resource for modules.
-pub type ModulesApi = Resource<crate::models::Module>;
-/// resource for platforms.
-pub type PlatformsApi = Resource<crate::models::Platform>;
-/// resource for power feeds.
-pub type PowerFeedsApi = Resource<crate::models::PowerFeed>;
-/// resource for power outlet templates.
-pub type PowerOutletTemplatesApi = Resource<crate::models::PowerOutletTemplate>;
-/// resource for power outlets.
-pub type PowerOutletsApi = Resource<crate::models::PowerOutlet>;
-/// resource for power panels.
-pub type PowerPanelsApi = Resource<crate::models::PowerPanel>;
-/// resource for power port templates.
-pub type PowerPortTemplatesApi = Resource<crate::models::PowerPortTemplate>;
-/// resource for power ports.
-pub type PowerPortsApi = Resource<crate::models::PowerPort>;
-/// resource for rack groups.
-pub type RackGroupsApi = Resource<crate::models::RackGroup>;
-/// resource for rack reservations.
-pub type RackReservationsApi = Resource<crate::models::RackReservation>;
-/// resource for rack roles.
-pub type RackRolesApi = Resource<crate::models::RackRole>;
-/// resource for rack types.
-pub type RackTypesApi = Resource<crate::models::RackType>;
-/// resource for racks.
-pub type RacksApi = Resource<crate::models::Rack>;
-/// resource for rear port templates.
-pub type RearPortTemplatesApi = Resource<crate::models::RearPortTemplate>;
-/// resource for rear ports.
-pub type RearPortsApi = Resource<crate::models::RearPort>;
-/// resource for regions.
-pub type RegionsApi = Resource<crate::models::Region>;
-/// resource for site groups.
-pub type SiteGroupsApi = Resource<crate::models::SiteGroup>;
-/// resource for sites.
-pub type SitesApi = Resource<crate::models::Site>;
-/// resource for virtual chassis.
-pub type VirtualChassisApi = Resource<crate::models::VirtualChassis>;
-/// resource for virtual device contexts.
-pub type VirtualDeviceContextsApi = Resource<crate::models::VirtualDeviceContext>;
+resources! {
+    DcimApi(models) {
+        cable_bundles: CableBundlesApi = "dcim/cable-bundles/", "cable bundles", CableBundle;
+        cable_terminations: CableTerminationsApi = "dcim/cable-terminations/", "cable terminations", CableTermination;
+        cables: CablesApi = "dcim/cables/", "cables", Cable;
+        console_port_templates: ConsolePortTemplatesApi = "dcim/console-port-templates/", "console port templates", ConsolePortTemplate;
+        console_ports: ConsolePortsApi = "dcim/console-ports/", "console ports", ConsolePort "console port";
+        console_server_port_templates: ConsoleServerPortTemplatesApi = "dcim/console-server-port-templates/", "console server port templates", ConsoleServerPortTemplate;
+        console_server_ports: ConsoleServerPortsApi = "dcim/console-server-ports/", "console server ports", ConsoleServerPort "console server port";
+        device_bay_templates: DeviceBayTemplatesApi = "dcim/device-bay-templates/", "device bay templates", DeviceBayTemplate;
+        device_bays: DeviceBaysApi = "dcim/device-bays/", "device bays", DeviceBay;
+        device_roles: DeviceRolesApi = "dcim/device-roles/", "device roles", DeviceRole;
+        device_types: DeviceTypesApi = "dcim/device-types/", "device types", DeviceType;
+        devices: DevicesApi = "dcim/devices/", "devices", Device;
+        front_port_templates: FrontPortTemplatesApi = "dcim/front-port-templates/", "front port templates", FrontPortTemplate;
+        front_ports: FrontPortsApi = "dcim/front-ports/", "front ports", FrontPort;
+        interface_templates: InterfaceTemplatesApi = "dcim/interface-templates/", "interface templates", InterfaceTemplate;
+        interfaces: InterfacesApi = "dcim/interfaces/", "interfaces", Interface "interface";
+        inventory_item_roles: InventoryItemRolesApi = "dcim/inventory-item-roles/", "inventory item roles", InventoryItemRole;
+        inventory_item_templates: InventoryItemTemplatesApi = "dcim/inventory-item-templates/", "inventory item templates", InventoryItemTemplate;
+        inventory_items: InventoryItemsApi = "dcim/inventory-items/", "inventory items", InventoryItem;
+        locations: LocationsApi = "dcim/locations/", "locations", Location;
+        mac_addresses: MacAddressesApi = "dcim/mac-addresses/", "MAC addresses", MacAddress;
+        manufacturers: ManufacturersApi = "dcim/manufacturers/", "manufacturers", Manufacturer;
+        module_bay_templates: ModuleBayTemplatesApi = "dcim/module-bay-templates/", "module bay templates", ModuleBayTemplate;
+        module_bays: ModuleBaysApi = "dcim/module-bays/", "module bays", ModuleBay;
+        module_type_profiles: ModuleTypeProfilesApi = "dcim/module-type-profiles/", "module type profiles", ModuleTypeProfile;
+        module_types: ModuleTypesApi = "dcim/module-types/", "module types", ModuleType;
+        modules: ModulesApi = "dcim/modules/", "modules", Module;
+        platforms: PlatformsApi = "dcim/platforms/", "platforms", Platform;
+        power_feeds: PowerFeedsApi = "dcim/power-feeds/", "power feeds", PowerFeed "power feed";
+        power_outlet_templates: PowerOutletTemplatesApi = "dcim/power-outlet-templates/", "power outlet templates", PowerOutletTemplate;
+        power_outlets: PowerOutletsApi = "dcim/power-outlets/", "power outlets", PowerOutlet "power outlet";
+        power_panels: PowerPanelsApi = "dcim/power-panels/", "power panels", PowerPanel;
+        power_port_templates: PowerPortTemplatesApi = "dcim/power-port-templates/", "power port templates", PowerPortTemplate;
+        power_ports: PowerPortsApi = "dcim/power-ports/", "power ports", PowerPort "power port";
+        rack_groups: RackGroupsApi = "dcim/rack-groups/", "rack groups", RackGroup;
+        rack_reservations: RackReservationsApi = "dcim/rack-reservations/", "rack reservations", RackReservation;
+        rack_roles: RackRolesApi = "dcim/rack-roles/", "rack roles", RackRole;
+        rack_types: RackTypesApi = "dcim/rack-types/", "rack types", RackType;
+        racks: RacksApi = "dcim/racks/", "racks", Rack;
+        rear_port_templates: RearPortTemplatesApi = "dcim/rear-port-templates/", "rear port templates", RearPortTemplate;
+        rear_ports: RearPortsApi = "dcim/rear-ports/", "rear ports", RearPort;
+        regions: RegionsApi = "dcim/regions/", "regions", Region;
+        site_groups: SiteGroupsApi = "dcim/site-groups/", "site groups", SiteGroup;
+        sites: SitesApi = "dcim/sites/", "sites", Site;
+        virtual_chassis: VirtualChassisApi = "dcim/virtual-chassis/", "virtual chassis", VirtualChassis;
+        virtual_device_contexts: VirtualDeviceContextsApi = "dcim/virtual-device-contexts/", "virtual device contexts", VirtualDeviceContext;
+    }
+}
 
 /// api for dcim endpoints
 #[derive(Clone)]
@@ -171,236 +116,6 @@ impl DcimApi {
         self.client
             .get_with_params("dcim/connected-device/", &query)
             .await
-    }
-
-    /// returns the cable bundles resource.
-    pub fn cable_bundles(&self) -> CableBundlesApi {
-        Resource::new(self.client.clone(), "dcim/cable-bundles/")
-    }
-
-    /// returns the cable terminations resource.
-    pub fn cable_terminations(&self) -> CableTerminationsApi {
-        Resource::new(self.client.clone(), "dcim/cable-terminations/")
-    }
-
-    /// returns the cables resource.
-    pub fn cables(&self) -> CablesApi {
-        Resource::new(self.client.clone(), "dcim/cables/")
-    }
-
-    /// returns the console port templates resource.
-    pub fn console_port_templates(&self) -> ConsolePortTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/console-port-templates/")
-    }
-
-    /// returns the console ports resource.
-    pub fn console_ports(&self) -> ConsolePortsApi {
-        Resource::new(self.client.clone(), "dcim/console-ports/")
-    }
-
-    /// returns the console server port templates resource.
-    pub fn console_server_port_templates(&self) -> ConsoleServerPortTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/console-server-port-templates/")
-    }
-
-    /// returns the console server ports resource.
-    pub fn console_server_ports(&self) -> ConsoleServerPortsApi {
-        Resource::new(self.client.clone(), "dcim/console-server-ports/")
-    }
-
-    /// returns the device bay templates resource.
-    pub fn device_bay_templates(&self) -> DeviceBayTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/device-bay-templates/")
-    }
-
-    /// returns the device bays resource.
-    pub fn device_bays(&self) -> DeviceBaysApi {
-        Resource::new(self.client.clone(), "dcim/device-bays/")
-    }
-
-    /// returns the device roles resource.
-    pub fn device_roles(&self) -> DeviceRolesApi {
-        Resource::new(self.client.clone(), "dcim/device-roles/")
-    }
-
-    /// returns the device types resource.
-    pub fn device_types(&self) -> DeviceTypesApi {
-        Resource::new(self.client.clone(), "dcim/device-types/")
-    }
-
-    /// returns the devices resource.
-    pub fn devices(&self) -> DevicesApi {
-        Resource::new(self.client.clone(), "dcim/devices/")
-    }
-
-    /// returns the front port templates resource.
-    pub fn front_port_templates(&self) -> FrontPortTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/front-port-templates/")
-    }
-
-    /// returns the front ports resource.
-    pub fn front_ports(&self) -> FrontPortsApi {
-        Resource::new(self.client.clone(), "dcim/front-ports/")
-    }
-
-    /// returns the interface templates resource.
-    pub fn interface_templates(&self) -> InterfaceTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/interface-templates/")
-    }
-
-    /// returns the interfaces resource.
-    pub fn interfaces(&self) -> InterfacesApi {
-        Resource::new(self.client.clone(), "dcim/interfaces/")
-    }
-
-    /// returns the inventory item roles resource.
-    pub fn inventory_item_roles(&self) -> InventoryItemRolesApi {
-        Resource::new(self.client.clone(), "dcim/inventory-item-roles/")
-    }
-
-    /// returns the inventory item templates resource.
-    pub fn inventory_item_templates(&self) -> InventoryItemTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/inventory-item-templates/")
-    }
-
-    /// returns the inventory items resource.
-    pub fn inventory_items(&self) -> InventoryItemsApi {
-        Resource::new(self.client.clone(), "dcim/inventory-items/")
-    }
-
-    /// returns the locations resource.
-    pub fn locations(&self) -> LocationsApi {
-        Resource::new(self.client.clone(), "dcim/locations/")
-    }
-
-    /// returns the MAC addresses resource.
-    pub fn mac_addresses(&self) -> MacAddressesApi {
-        Resource::new(self.client.clone(), "dcim/mac-addresses/")
-    }
-
-    /// returns the manufacturers resource.
-    pub fn manufacturers(&self) -> ManufacturersApi {
-        Resource::new(self.client.clone(), "dcim/manufacturers/")
-    }
-
-    /// returns the module bay templates resource.
-    pub fn module_bay_templates(&self) -> ModuleBayTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/module-bay-templates/")
-    }
-
-    /// returns the module bays resource.
-    pub fn module_bays(&self) -> ModuleBaysApi {
-        Resource::new(self.client.clone(), "dcim/module-bays/")
-    }
-
-    /// returns the module type profiles resource.
-    pub fn module_type_profiles(&self) -> ModuleTypeProfilesApi {
-        Resource::new(self.client.clone(), "dcim/module-type-profiles/")
-    }
-
-    /// returns the module types resource.
-    pub fn module_types(&self) -> ModuleTypesApi {
-        Resource::new(self.client.clone(), "dcim/module-types/")
-    }
-
-    /// returns the modules resource.
-    pub fn modules(&self) -> ModulesApi {
-        Resource::new(self.client.clone(), "dcim/modules/")
-    }
-
-    /// returns the platforms resource.
-    pub fn platforms(&self) -> PlatformsApi {
-        Resource::new(self.client.clone(), "dcim/platforms/")
-    }
-
-    /// returns the power feeds resource.
-    pub fn power_feeds(&self) -> PowerFeedsApi {
-        Resource::new(self.client.clone(), "dcim/power-feeds/")
-    }
-
-    /// returns the power outlet templates resource.
-    pub fn power_outlet_templates(&self) -> PowerOutletTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/power-outlet-templates/")
-    }
-
-    /// returns the power outlets resource.
-    pub fn power_outlets(&self) -> PowerOutletsApi {
-        Resource::new(self.client.clone(), "dcim/power-outlets/")
-    }
-
-    /// returns the power panels resource.
-    pub fn power_panels(&self) -> PowerPanelsApi {
-        Resource::new(self.client.clone(), "dcim/power-panels/")
-    }
-
-    /// returns the power port templates resource.
-    pub fn power_port_templates(&self) -> PowerPortTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/power-port-templates/")
-    }
-
-    /// returns the power ports resource.
-    pub fn power_ports(&self) -> PowerPortsApi {
-        Resource::new(self.client.clone(), "dcim/power-ports/")
-    }
-
-    /// returns the rack groups resource.
-    pub fn rack_groups(&self) -> RackGroupsApi {
-        Resource::new(self.client.clone(), "dcim/rack-groups/")
-    }
-
-    /// returns the rack reservations resource.
-    pub fn rack_reservations(&self) -> RackReservationsApi {
-        Resource::new(self.client.clone(), "dcim/rack-reservations/")
-    }
-
-    /// returns the rack roles resource.
-    pub fn rack_roles(&self) -> RackRolesApi {
-        Resource::new(self.client.clone(), "dcim/rack-roles/")
-    }
-
-    /// returns the rack types resource.
-    pub fn rack_types(&self) -> RackTypesApi {
-        Resource::new(self.client.clone(), "dcim/rack-types/")
-    }
-
-    /// returns the racks resource.
-    pub fn racks(&self) -> RacksApi {
-        Resource::new(self.client.clone(), "dcim/racks/")
-    }
-
-    /// returns the rear port templates resource.
-    pub fn rear_port_templates(&self) -> RearPortTemplatesApi {
-        Resource::new(self.client.clone(), "dcim/rear-port-templates/")
-    }
-
-    /// returns the rear ports resource.
-    pub fn rear_ports(&self) -> RearPortsApi {
-        Resource::new(self.client.clone(), "dcim/rear-ports/")
-    }
-
-    /// returns the regions resource.
-    pub fn regions(&self) -> RegionsApi {
-        Resource::new(self.client.clone(), "dcim/regions/")
-    }
-
-    /// returns the site groups resource.
-    pub fn site_groups(&self) -> SiteGroupsApi {
-        Resource::new(self.client.clone(), "dcim/site-groups/")
-    }
-
-    /// returns the sites resource.
-    pub fn sites(&self) -> SitesApi {
-        Resource::new(self.client.clone(), "dcim/sites/")
-    }
-
-    /// returns the virtual chassis resource.
-    pub fn virtual_chassis(&self) -> VirtualChassisApi {
-        Resource::new(self.client.clone(), "dcim/virtual-chassis/")
-    }
-
-    /// returns the virtual device contexts resource.
-    pub fn virtual_device_contexts(&self) -> VirtualDeviceContextsApi {
-        Resource::new(self.client.clone(), "dcim/virtual-device-contexts/")
     }
 
     /// trace an interface's cable path.

@@ -13,7 +13,7 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 
 // branch types come from the netbox-branching plugin and are not present in
 // the core NetBox OpenAPI schema, so they are defined locally here rather
@@ -59,12 +59,13 @@ pub struct CommitRequest {
 /// job model.
 pub type Job = crate::models::Job;
 
-/// resource for branch events.
-pub type BranchEventsApi = Resource<BranchEvent>;
-/// resource for branches.
-pub type BranchesApi = Resource<Branch>;
-/// resource for changes.
-pub type ChangesApi = Resource<ChangeDiff>;
+resources! {
+    PluginsApi(plugins) {
+        branches: BranchesApi = "plugins/branching/branches/", "branches", Branch;
+        branch_events: BranchEventsApi = "plugins/branching/branch-events/", "branch events", BranchEvent;
+        changes: ChangesApi = "plugins/branching/changes/", "changes", ChangeDiff;
+    }
+}
 
 /// api for plugin endpoints.
 #[derive(Clone)]
@@ -75,21 +76,6 @@ pub struct PluginsApi {
 impl PluginsApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the branch events resource.
-    pub fn branch_events(&self) -> BranchEventsApi {
-        Resource::new(self.client.clone(), "plugins/branching/branch-events/")
-    }
-
-    /// returns the branches resource.
-    pub fn branches(&self) -> BranchesApi {
-        Resource::new(self.client.clone(), "plugins/branching/branches/")
-    }
-
-    /// returns the changes resource.
-    pub fn changes(&self) -> ChangesApi {
-        Resource::new(self.client.clone(), "plugins/branching/changes/")
     }
 
     /// merge a branch (enqueue job).
