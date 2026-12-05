@@ -1286,7 +1286,7 @@ dependencies = [
 
 [[package]]
 name = "netbox"
-version = "0.12.2"
+version = "0.13.0"
 dependencies = [
  "httpmock",
  "netbox-openapi",
@@ -1302,7 +1302,7 @@ dependencies = [
 
 [[package]]
 name = "netbox-cli"
-version = "0.12.2"
+version = "0.13.0"
 dependencies = [
  "async-trait",
  "clap",
@@ -1321,7 +1321,7 @@ dependencies = [
 
 [[package]]
 name = "netbox-openapi"
-version = "0.12.2"
+version = "0.13.0"
 dependencies = [
  "reqwest",
  "serde",

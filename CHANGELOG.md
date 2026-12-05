@@ -2,7 +2,7 @@
 
 this release captures the current state of the project. no prior published state exists for comparison.
 
-## Unreleased
+## [0.13.0] - 2026-12-05
 
 ### client
 - `Resource::paginate` with a query keeps the endpoint's trailing slash (`dcim/devices/?limit=10`, was `dcim/devices?limit=10`)
