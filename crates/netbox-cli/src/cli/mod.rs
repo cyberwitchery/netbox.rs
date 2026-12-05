@@ -1,28 +1,18 @@
+pub(crate) mod commands;
+mod dispatch;
 mod handlers;
 mod output;
 mod resources;
 mod util;
 
-pub(crate) use handlers::{
-    handle_availability_action, handle_branch_action, handle_config_command,
-    handle_dashboard_action, handle_get_action, handle_named_lookup, handle_sync_action,
-    handle_task_action, handle_trace_action,
-};
-pub(crate) use output::{print_dry_run, print_output};
-pub(crate) use resources::{
-    CIRCUITS_RESOURCES, CORE_RESOURCES, DCIM_RESOURCES, EXTRAS_RESOURCES, IPAM_RESOURCES,
-    PLUGINS_RESOURCES, TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES, VPN_RESOURCES,
-    WIRELESS_RESOURCES, handle_resource_group, print_resources,
-};
+pub(crate) use commands::{Commands, parse_cli};
+pub(crate) use dispatch::dispatch;
+pub(crate) use handlers::handle_config_command;
 
 #[cfg(test)]
 pub(crate) use output::format_output;
 #[cfg(test)]
 pub(crate) use resources::handle_resource_action;
-pub(crate) use util::{
-    append_query, build_schema_path, load_graphql_query, load_graphql_vars, load_json,
-    load_json_optional, normalize_api_path, request_raw_with_context, wrap_request_error,
-};
 
 #[cfg(test)]
 pub(crate) mod test_util {

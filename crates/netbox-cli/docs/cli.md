@@ -224,24 +224,26 @@ netbox-cli graphql --query-file ./query.graphql --vars '{"limit":5}'
 
 ## special endpoints
 
+endpoints beyond crud are subcommands of their app, named after the library method that calls them (`netbox-cli <app> --help` lists them). every other word after the app is a resource name:
+
 ```bash
-netbox-cli extras-dashboard get
-netbox-cli core-background-queues list
-netbox-cli users-config
-netbox-cli plugin-branch-action 1 merge --json '{"commit":true}'
+netbox-cli extras get-dashboard
+netbox-cli core list-background-queues
+netbox-cli users get-config
+netbox-cli plugins merge-branch 1 --json '{"commit":true}'
 ```
 
 ## ipam availability
 
-list and create from available pools:
+list and allocate from available pools:
 
 ```bash
-netbox-cli ipam-prefix-available-ips 42 list
-netbox-cli ipam-prefix-available-ips 42 create --json '[{"description":"allocated"}]'
-netbox-cli ipam-prefix-available-prefixes 42 list
-netbox-cli ipam-range-available-ips 10 list
-netbox-cli ipam-vlan-group-available-vlans 5 list
-netbox-cli ipam-asn-range-available-asns 3 list
+netbox-cli ipam list-available-ips-in-prefix 42
+netbox-cli ipam allocate-ips-in-prefix 42 --json '[{"description":"allocated"}]'
+netbox-cli ipam list-available-prefixes-in-prefix 42
+netbox-cli ipam list-available-ips-in-range 10
+netbox-cli ipam list-available-vlans-in-group 5
+netbox-cli ipam list-available-asns-in-range 3
 ```
 
 ## background task management
@@ -249,11 +251,11 @@ netbox-cli ipam-asn-range-available-asns 3 list
 control background tasks:
 
 ```bash
-netbox-cli core-task-action abc123 enqueue
-netbox-cli core-task-action abc123 stop
-netbox-cli core-task-action abc123 requeue
-netbox-cli core-task-action abc123 delete
-netbox-cli core-data-source-sync 7
+netbox-cli core enqueue-task abc123
+netbox-cli core stop-task abc123
+netbox-cli core requeue-task abc123
+netbox-cli core delete-task abc123
+netbox-cli core sync-data-source 7
 ```
 
 ## sync and render operations
@@ -261,12 +263,12 @@ netbox-cli core-data-source-sync 7
 sync config contexts, templates, and render configs:
 
 ```bash
-netbox-cli extras-config-context-sync 5
-netbox-cli extras-config-context-profile-sync 3
-netbox-cli extras-config-template-sync 2
-netbox-cli extras-config-template-render 2
-netbox-cli extras-export-template-sync 1
-netbox-cli extras-custom-field-choices 4
+netbox-cli extras sync-config-context 5
+netbox-cli extras sync-config-context-profile 3
+netbox-cli extras sync-config-template 2
+netbox-cli extras render-config-template 2
+netbox-cli extras sync-export-template 1
+netbox-cli extras list-custom-field-choices 4
 ```
 
 ## circuit and cable paths
@@ -274,8 +276,8 @@ netbox-cli extras-custom-field-choices 4
 get path information for terminations:
 
 ```bash
-netbox-cli circuits-termination-paths 10
-netbox-cli circuits-virtual-termination-paths 5
+netbox-cli circuits list-circuit-termination-paths 10
+netbox-cli circuits list-virtual-circuit-termination-paths 5
 ```
 
 ## dcim trace
@@ -283,12 +285,12 @@ netbox-cli circuits-virtual-termination-paths 5
 trace cable paths through infrastructure:
 
 ```bash
-netbox-cli dcim-trace interface 99
-netbox-cli dcim-trace console-port 10
-netbox-cli dcim-trace console-server-port 5
-netbox-cli dcim-trace power-port 20
-netbox-cli dcim-trace power-outlet 15
-netbox-cli dcim-trace power-feed 8
+netbox-cli dcim trace-interface 99
+netbox-cli dcim trace-console-port 10
+netbox-cli dcim trace-console-server-port 5
+netbox-cli dcim trace-power-port 20
+netbox-cli dcim trace-power-outlet 15
+netbox-cli dcim trace-power-feed 8
 ```
 
 ## vm config rendering
@@ -296,7 +298,7 @@ netbox-cli dcim-trace power-feed 8
 render configuration for virtual machines:
 
 ```bash
-netbox-cli virtualization-render-config 42
+netbox-cli virtualization render-vm-config 42
 ```
 
 ## output

@@ -1,13 +1,14 @@
 use reqwest::Method;
 use serde_json::Value;
 
+use super::commands::{
+    AvailabilityAction, BranchAction, ConfigAction, DashboardAction, NamedLookupAction, TaskAction,
+    TraceableResource,
+};
 use super::output::{print_dry_run, print_output};
 use super::util::{load_json, normalize_api_path, request_raw_with_context};
 use crate::config::{ConfigFile, config_path, validate_profile};
-use crate::{
-    ApiClient, AvailabilityAction, BranchAction, ConfigAction, DashboardAction, NamedLookupAction,
-    OutputConfig, TaskAction, TraceableResource,
-};
+use crate::{ApiClient, OutputConfig};
 
 pub(crate) async fn handle_dashboard_action(
     client: &impl ApiClient,
@@ -284,7 +285,7 @@ pub(crate) fn handle_config_command(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::JsonInput;
+    use crate::cli::commands::JsonInput;
     use crate::cli::test_util::*;
     use serde_json::{Value, json};
 

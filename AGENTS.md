@@ -68,6 +68,7 @@ a crud resource is one line in the `resources!` block of its app's `crates/netbo
 - add an `assert_path` line for it to the module's `*_accessors_return_expected_paths` test.
 
 special endpoints (traces, available ips, sync, ...) are methods on the app's api struct:
+- the cli command is a variant of the app's enum in `crates/netbox-cli/src/cli/commands.rs` named like the method (`IpamCommand::ListAvailableIpsInPrefix` is `netbox-cli ipam list-available-ips-in-prefix`); dispatch it in `cli/dispatch.rs` and add a row to that module's request table test.
 - use `QueryBuilder` for filters; accept `Option<QueryBuilder>` in list/paginate.
 - return `Page<T>` for list and `Result<T>` for single-item endpoints.
 - keep signatures consistent.

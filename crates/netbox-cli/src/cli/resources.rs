@@ -1,9 +1,10 @@
 use reqwest::Method;
 use serde_json::Value;
 
+use super::commands::ResourceAction;
 use super::output::{print_dry_run, print_output};
 use super::util::{append_query, load_json, normalize_api_path, request_raw_with_context};
-use crate::{ApiClient, OutputConfig, ResourceAction};
+use crate::{ApiClient, OutputConfig};
 
 pub(crate) const DCIM_RESOURCES: &[&str] = netbox::dcim::DcimApi::RESOURCE_PATHS;
 pub(crate) const IPAM_RESOURCES: &[&str] = netbox::ipam::IpamApi::RESOURCE_PATHS;
@@ -173,7 +174,7 @@ pub(crate) fn resource_path_with_id(path: &str, id: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::JsonInput;
+    use crate::cli::commands::JsonInput;
     use crate::cli::test_util::*;
     use serde_json::{Value, json};
 
