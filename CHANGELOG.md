@@ -2,6 +2,16 @@
 
 this release captures the current state of the project. no prior published state exists for comparison.
 
+## Unreleased
+
+### ci
+- bump pinned netbox container from v4.7.4 to v4.7.6 (refs #108)
+
+### openapi
+- regenerate bindings from the netbox v4.7.6 schema
+- **breaking:** the text lookups on the `object_type` filter (`object_type__ic`, `object_type__isw`, `object_type__regex`, ...) are gone from the list params of custom fields, custom links, event rules, export templates, saved filters and permissions, as netbox v4.7.6 no longer declares them. `object_type`, `object_type__n` and the `object_type_id` filters stay
+- cable `profile` gains the `trunk-3c8p`, `trunk-3c12p` and `trunk-4c12p` choices
+
 ## [0.13.0] - 2026-12-05
 
 ### client

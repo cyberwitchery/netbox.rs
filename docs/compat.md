@@ -6,7 +6,7 @@ series is inferred from the absence of breaking api changes in that range.
 
 | netbox.rs | netbox  | notes                                |
 |-----------|---------|--------------------------------------|
-| main      | 4.7.x   | CI pinned to v4.7.4                  |
+| main      | 4.7.x   | CI pinned to v4.7.6                  |
 | 0.13.0    | 4.7.x   | CI pinned to v4.7.4                  |
 | 0.12.2    | 4.7.x   | CI pinned to v4.7.4                  |
 | 0.12.1    | 4.7.x   | CI pinned to v4.7.4                  |
