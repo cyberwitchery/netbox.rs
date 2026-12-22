@@ -19,7 +19,7 @@ permissions:
 jobs:
   rust:
     name: rust
-    uses: cyberwitchery/.github/.github/workflows/rust-ci.yml@ebc2d568bae67fa7200a1d710c75d9657b3b7272 # rust-workflows
+    uses: cyberwitchery/.github/.github/workflows/rust-ci.yml@0e82011625a2b276bf5b212ea110404b152f20de # main
     with:
       fmt-args: -p netbox -p netbox-cli
       clippy-args: -p netbox -p netbox-cli --all-targets
