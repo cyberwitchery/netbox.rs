@@ -14,8 +14,8 @@ targets = []
 
 [totals]
 workspace_unsafe = 0
-deps_unsafe = 3381
-overall_unsafe = 3381
+deps_unsafe = 3443
+overall_unsafe = 3443
 
 [[units]]
 name = "anstream"
@@ -170,7 +170,7 @@ unsafe_count = 18
 [[units]]
 name = "libc"
 kind = "dep"
-unsafe_count = 12
+unsafe_count = 48
 
 [[units]]
 name = "linux-raw-sys"
@@ -350,7 +350,7 @@ unsafe_count = 20
 [[units]]
 name = "tokio"
 kind = "dep"
-unsafe_count = 735
+unsafe_count = 761
 
 [[units]]
 name = "tracing"
