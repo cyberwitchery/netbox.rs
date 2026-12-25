@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   sbom:
     name: sbom
-    uses: cyberwitchery/.github/.github/workflows/sbom.yml@64ffd6a08c3e9626a681c8be1c8ad056765f3b85 # main
+    uses: cyberwitchery/.github/.github/workflows/sbom.yml@09ea9ed2ad7249d1be32d368c353b3cbdce05ab5 # main
     permissions:
       contents: read
     with:
@@ -19,7 +19,7 @@ jobs:
   attest:
     name: attest
     needs: sbom
-    uses: cyberwitchery/.github/.github/workflows/attest.yml@64ffd6a08c3e9626a681c8be1c8ad056765f3b85 # main
+    uses: cyberwitchery/.github/.github/workflows/attest.yml@09ea9ed2ad7249d1be32d368c353b3cbdce05ab5 # main
     permissions:
       contents: read
       id-token: write
