@@ -27,6 +27,8 @@ pub type TokenProvisionRequest = crate::models::TokenProvisionRequest;
 resources! {
     UsersApi(models) {
         groups: GroupsApi = "users/groups/", "groups", Group "group";
+        owner_groups: OwnerGroupsApi = "users/owner-groups/", "owner groups", OwnerGroup "owner group";
+        owners: OwnersApi = "users/owners/", "owners", Owner "owner";
         permissions: PermissionsApi = "users/permissions/", "permissions", ObjectPermission "object permission";
         tokens: TokensApi = "users/tokens/", "tokens", Token "token";
         users: UsersResource = "users/users/", "users", User "user";
@@ -68,6 +70,8 @@ mod tests {
         let api = UsersApi::new(test_client());
 
         assert_path(api.groups(), "users/groups/");
+        assert_path(api.owner_groups(), "users/owner-groups/");
+        assert_path(api.owners(), "users/owners/");
         assert_path(api.permissions(), "users/permissions/");
         assert_path(api.tokens(), "users/tokens/");
         assert_path(api.users(), "users/users/");

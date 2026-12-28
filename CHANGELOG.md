@@ -4,6 +4,12 @@ this release captures the current state of the project. no prior published state
 
 ## Unreleased
 
+### client
+- every collection of netbox 4.7 has a typed accessor. new are cooling sources, feeds, intakes and outflows, intake and outflow templates and module bay types (`dcim`), and owners and owner groups (`users`)
+
+### cli
+- the same collections are resources: `dcim cooling-sources`, `dcim module-bay-types`, `users owners` and the others are listed by `resources`
+
 ### ci
 - bump pinned netbox container from v4.7.7 to v4.7.8 (refs #147)
 

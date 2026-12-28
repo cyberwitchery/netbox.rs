@@ -16,14 +16,14 @@ this crate provides a typed, ergonomic client for the netbox 4.x rest api.
 
 the client exposes netbox endpoints through typed module accessors:
 
-- `client.dcim()` - devices, interfaces, sites, racks, cables, power
+- `client.dcim()` - devices, interfaces, sites, racks, cables, power, cooling
 - `client.ipam()` - prefixes, ip addresses, vlans, vrfs, asns
 - `client.circuits()` - providers, circuits, terminations
 - `client.virtualization()` - clusters, virtual machines, vm interfaces
 - `client.tenancy()` - tenants, contacts
 - `client.extras()` - tags, custom fields, config contexts, webhooks
 - `client.core()` - background tasks, data sources, jobs
-- `client.users()` - users, groups, tokens, permissions
+- `client.users()` - users, groups, owners, tokens, permissions
 - `client.vpn()` - tunnels, ike/ipsec policies, l2vpns
 - `client.wireless()` - wireless lans, links
 - `client.plugins()` - netbox-branching plugin support
