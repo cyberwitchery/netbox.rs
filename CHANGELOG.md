@@ -2,7 +2,7 @@
 
 this release captures the current state of the project. no prior published state exists for comparison.
 
-## Unreleased
+## [0.14.0] - 2026-12-28
 
 ### ci
 - bump pinned netbox container from v4.7.4 to v4.7.7 (refs #108, #138)
