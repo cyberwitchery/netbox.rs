@@ -7,6 +7,9 @@ this release captures the current state of the project. no prior published state
 ### ci
 - bump pinned netbox container from v4.7.7 to v4.7.8 (refs #147)
 
+### openapi
+- regenerate bindings from netbox v4.7.8, whose schema is unchanged apart from the version
+
 ## [0.14.0] - 2026-12-28
 
 ### ci
