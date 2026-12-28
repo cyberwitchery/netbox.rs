@@ -66,6 +66,7 @@ a crud resource is one line in the `resources!` block of its app's `crates/netbo
 - it generates the `Resource` alias, the accessor and the path the cli lists.
 - the model noun is optional; given one, the module also exports `Model`.
 - add an `assert_path` line for it to the module's `*_accessors_return_expected_paths` test.
+- the test `every_list_in_the_schema_has_a_resource_of_its_model` in `resource.rs` names every list of `scripts/openapi-schema.json` without a line of its model.
 
 special endpoints (traces, available ips, sync, ...) are methods on the app's api struct:
 - the cli command is a variant of the app's enum in `crates/netbox-cli/src/cli/commands.rs` named like the method (`IpamCommand::ListAvailableIpsInPrefix` is `netbox-cli ipam list-available-ips-in-prefix`); dispatch it in `cli/dispatch.rs` and add a row to that module's request table test.

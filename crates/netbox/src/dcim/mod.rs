@@ -43,6 +43,12 @@ resources! {
         console_ports: ConsolePortsApi = "dcim/console-ports/", "console ports", ConsolePort "console port";
         console_server_port_templates: ConsoleServerPortTemplatesApi = "dcim/console-server-port-templates/", "console server port templates", ConsoleServerPortTemplate;
         console_server_ports: ConsoleServerPortsApi = "dcim/console-server-ports/", "console server ports", ConsoleServerPort "console server port";
+        cooling_feeds: CoolingFeedsApi = "dcim/cooling-feeds/", "cooling feeds", CoolingFeed;
+        cooling_intake_templates: CoolingIntakeTemplatesApi = "dcim/cooling-intake-templates/", "cooling intake templates", CoolingIntakeTemplate;
+        cooling_intakes: CoolingIntakesApi = "dcim/cooling-intakes/", "cooling intakes", CoolingIntake;
+        cooling_outflow_templates: CoolingOutflowTemplatesApi = "dcim/cooling-outflow-templates/", "cooling outflow templates", CoolingOutflowTemplate;
+        cooling_outflows: CoolingOutflowsApi = "dcim/cooling-outflows/", "cooling outflows", CoolingOutflow;
+        cooling_sources: CoolingSourcesApi = "dcim/cooling-sources/", "cooling sources", CoolingSource;
         device_bay_templates: DeviceBayTemplatesApi = "dcim/device-bay-templates/", "device bay templates", DeviceBayTemplate;
         device_bays: DeviceBaysApi = "dcim/device-bays/", "device bays", DeviceBay;
         device_roles: DeviceRolesApi = "dcim/device-roles/", "device roles", DeviceRole;
@@ -59,6 +65,7 @@ resources! {
         mac_addresses: MacAddressesApi = "dcim/mac-addresses/", "MAC addresses", MacAddress;
         manufacturers: ManufacturersApi = "dcim/manufacturers/", "manufacturers", Manufacturer;
         module_bay_templates: ModuleBayTemplatesApi = "dcim/module-bay-templates/", "module bay templates", ModuleBayTemplate;
+        module_bay_types: ModuleBayTypesApi = "dcim/module-bay-types/", "module bay types", ModuleBayType;
         module_bays: ModuleBaysApi = "dcim/module-bays/", "module bays", ModuleBay;
         module_type_profiles: ModuleTypeProfilesApi = "dcim/module-type-profiles/", "module type profiles", ModuleTypeProfile;
         module_types: ModuleTypesApi = "dcim/module-types/", "module types", ModuleType;
@@ -182,6 +189,18 @@ mod tests {
             "dcim/console-server-port-templates/",
         );
         assert_path(api.console_server_ports(), "dcim/console-server-ports/");
+        assert_path(api.cooling_feeds(), "dcim/cooling-feeds/");
+        assert_path(
+            api.cooling_intake_templates(),
+            "dcim/cooling-intake-templates/",
+        );
+        assert_path(api.cooling_intakes(), "dcim/cooling-intakes/");
+        assert_path(
+            api.cooling_outflow_templates(),
+            "dcim/cooling-outflow-templates/",
+        );
+        assert_path(api.cooling_outflows(), "dcim/cooling-outflows/");
+        assert_path(api.cooling_sources(), "dcim/cooling-sources/");
         assert_path(api.device_bay_templates(), "dcim/device-bay-templates/");
         assert_path(api.device_bays(), "dcim/device-bays/");
         assert_path(api.device_roles(), "dcim/device-roles/");
@@ -201,6 +220,7 @@ mod tests {
         assert_path(api.mac_addresses(), "dcim/mac-addresses/");
         assert_path(api.manufacturers(), "dcim/manufacturers/");
         assert_path(api.module_bay_templates(), "dcim/module-bay-templates/");
+        assert_path(api.module_bay_types(), "dcim/module-bay-types/");
         assert_path(api.module_bays(), "dcim/module-bays/");
         assert_path(api.module_type_profiles(), "dcim/module-type-profiles/");
         assert_path(api.module_types(), "dcim/module-types/");
