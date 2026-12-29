@@ -51,7 +51,10 @@ notes about the generator:
   on read models lose their enums where a server can send other values: the
   `label` of every `{value, label}` choice object, and the `value` of the
   fields whose choices netbox's `FIELD_CHOICES` setting can replace or extend
-  (`CONFIGURABLE_CHOICES`)
+  (`CONFIGURABLE_CHOICES`). properties whose schema doesn't match what netbox
+  sends are corrected by name (`correct_mistyped_properties`): the two modules of
+  a `ModuleBay`, and the fields of a `BackgroundTask` that can be null. the script
+  fails when one of them is gone from the schema
 - injects crate-level allow attributes in `crates/netbox-openapi/src/lib.rs`
 - writes `crates/netbox-openapi/src/generic_fk.rs` from the template
   `scripts/templates/generic_fk.rs`, replacing its `// @GENERIC_FK_FIELDS@` line
