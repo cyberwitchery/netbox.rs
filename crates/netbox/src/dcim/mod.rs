@@ -274,6 +274,63 @@ mod tests {
 
     #[cfg_attr(miri, ignore)]
     #[tokio::test]
+    async fn module_bays_with_modules_round_trip() {
+        let device = json!({
+            "id": 1,
+            "url": "http://localhost:8000/api/dcim/devices/1/",
+            "display": "probe",
+            "name": "probe",
+            "description": "",
+        });
+        let bays = json!([
+            {"id": 1, "device": device, "module": null, "name": "empty", "installed_module": null},
+            {
+                "id": 3,
+                "device": device,
+                "module": null,
+                "name": "occupied",
+                "installed_module": {
+                    "id": 1,
+                    "url": "http://localhost:8000/api/dcim/modules/1/",
+                    "display": "occupied: probe (1)",
+                    "serial": "",
+                    "description": "",
+                },
+            },
+            {
+                "id": 4,
+                "device": device,
+                "module": {
+                    "id": 1,
+                    "url": "http://localhost:8000/api/dcim/modules/1/",
+                    "display": "occupied: probe (1)",
+                },
+                "name": "inner",
+                "installed_module": null,
+            },
+        ]);
+        let server = MockServer::start();
+        server.mock(|when, then| {
+            when.method(GET).path("/api/dcim/module-bays/");
+            then.status(200)
+                .json_body(json!({"count": 3, "next": null, "previous": null, "results": bays}));
+        });
+
+        let page = mock_client(&server)
+            .dcim()
+            .module_bays()
+            .list(None)
+            .await
+            .unwrap();
+        let installed = page.results[1].installed_module.clone().flatten().unwrap();
+        assert_eq!(installed.serial.as_deref(), Some(""));
+        let module = page.results[2].module.clone().flatten().unwrap();
+        assert_eq!(module.id, installed.id);
+        assert_eq!(serde_json::to_value(&page.results).unwrap(), bays);
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
     async fn trace_endpoints_use_expected_paths() {
         let server = MockServer::start();
         let client = mock_client(&server);

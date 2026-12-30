@@ -14,8 +14,8 @@ pub struct BackgroundTask {
     pub id: String,
     #[serde(rename = "url", skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
-    #[serde(rename = "description")]
-    pub description: String,
+    #[serde(rename = "description", deserialize_with = "Option::deserialize")]
+    pub description: Option<String>,
     #[serde(rename = "origin")]
     pub origin: String,
     #[serde(rename = "func_name")]
@@ -24,30 +24,35 @@ pub struct BackgroundTask {
     pub args: Option<Vec<serde_json::Value>>,
     #[serde(rename = "kwargs", skip_serializing_if = "Option::is_none")]
     pub kwargs: Option<::std::collections::HashMap<String, serde_json::Value>>,
-    #[serde(rename = "result")]
-    pub result: String,
-    #[serde(rename = "timeout")]
-    pub timeout: i32,
-    #[serde(rename = "result_ttl")]
-    pub result_ttl: i32,
+    #[serde(rename = "result", deserialize_with = "Option::deserialize")]
+    pub result: Option<String>,
+    #[serde(rename = "timeout", deserialize_with = "Option::deserialize")]
+    pub timeout: Option<i32>,
+    #[serde(rename = "result_ttl", deserialize_with = "Option::deserialize")]
+    pub result_ttl: Option<i32>,
     #[serde(rename = "created_at")]
     pub created_at: String,
-    #[serde(rename = "enqueued_at")]
-    pub enqueued_at: String,
-    #[serde(rename = "started_at")]
-    pub started_at: String,
-    #[serde(rename = "ended_at")]
-    pub ended_at: String,
-    #[serde(rename = "worker_name")]
-    pub worker_name: String,
-    #[serde(rename = "position", skip_serializing_if = "Option::is_none")]
-    pub position: Option<i32>,
+    #[serde(rename = "enqueued_at", deserialize_with = "Option::deserialize")]
+    pub enqueued_at: Option<String>,
+    #[serde(rename = "started_at", deserialize_with = "Option::deserialize")]
+    pub started_at: Option<String>,
+    #[serde(rename = "ended_at", deserialize_with = "Option::deserialize")]
+    pub ended_at: Option<String>,
+    #[serde(rename = "worker_name", deserialize_with = "Option::deserialize")]
+    pub worker_name: Option<String>,
+    #[serde(
+        rename = "position",
+        default,
+        with = "::serde_with::rust::double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub position: Option<Option<i32>>,
     #[serde(rename = "status", skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
     #[serde(rename = "meta")]
     pub meta: ::std::collections::HashMap<String, serde_json::Value>,
-    #[serde(rename = "last_heartbeat")]
-    pub last_heartbeat: String,
+    #[serde(rename = "last_heartbeat", deserialize_with = "Option::deserialize")]
+    pub last_heartbeat: Option<String>,
     #[serde(rename = "is_finished")]
     pub is_finished: bool,
     #[serde(rename = "is_queued")]
@@ -69,19 +74,19 @@ pub struct BackgroundTask {
 impl BackgroundTask {
     pub fn new(
         id: String,
-        description: String,
+        description: Option<String>,
         origin: String,
         func_name: String,
-        result: String,
-        timeout: i32,
-        result_ttl: i32,
+        result: Option<String>,
+        timeout: Option<i32>,
+        result_ttl: Option<i32>,
         created_at: String,
-        enqueued_at: String,
-        started_at: String,
-        ended_at: String,
-        worker_name: String,
+        enqueued_at: Option<String>,
+        started_at: Option<String>,
+        ended_at: Option<String>,
+        worker_name: Option<String>,
         meta: ::std::collections::HashMap<String, serde_json::Value>,
-        last_heartbeat: String,
+        last_heartbeat: Option<String>,
         is_finished: bool,
         is_queued: bool,
         is_failed: bool,

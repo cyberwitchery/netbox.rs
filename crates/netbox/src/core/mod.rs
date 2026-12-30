@@ -141,6 +141,56 @@ mod tests {
 
     #[cfg_attr(miri, ignore)]
     #[tokio::test]
+    async fn queued_background_task_round_trips() {
+        let tasks = json!([{
+            "id": "1a399842-8fb3-4c73-ad81-dc9c77f9179f",
+            "url": "http://localhost:8000/api/core/background-tasks/1a399842-8fb3-4c73-ad81-dc9c77f9179f/",
+            "description": "handle(job=<Job: Render config context>)",
+            "origin": "default",
+            "func_name": "handle",
+            "args": [],
+            "kwargs": {"job": "Render config context"},
+            "result": null,
+            "timeout": 300,
+            "result_ttl": null,
+            "created_at": "2026-12-28T21:26:29.511198Z",
+            "enqueued_at": "2026-12-28T21:26:29.511731Z",
+            "started_at": null,
+            "ended_at": null,
+            "worker_name": null,
+            "position": 0,
+            "status": "queued",
+            "meta": {},
+            "last_heartbeat": null,
+            "is_finished": false,
+            "is_queued": true,
+            "is_failed": false,
+            "is_started": false,
+            "is_deferred": false,
+            "is_canceled": false,
+            "is_scheduled": false,
+            "is_stopped": false,
+        }]);
+        let server = MockServer::start();
+        server.mock(|when, then| {
+            when.method(GET).path("/api/core/background-tasks/");
+            then.status(200)
+                .json_body(json!({"count": 1, "next": null, "previous": null, "results": tasks}));
+        });
+
+        let page = mock_client(&server)
+            .core()
+            .background_tasks()
+            .list(None)
+            .await
+            .unwrap();
+        assert_eq!(page.results[0].timeout, Some(300));
+        assert_eq!(page.results[0].started_at, None);
+        assert_eq!(serde_json::to_value(&page.results).unwrap(), tasks);
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
     async fn task_actions_use_expected_paths() {
         let server = MockServer::start();
         let client = mock_client(&server);

@@ -28,7 +28,7 @@ pub struct ModuleBay {
         with = "::serde_with::rust::double_option",
         skip_serializing_if = "Option::is_none"
     )]
-    pub module: Option<Option<Box<crate::models::BriefModule>>>,
+    pub module: Option<Option<Box<crate::models::ModuleBayModule>>>,
     #[serde(rename = "name")]
     pub name: String,
     /// Physical label
@@ -49,7 +49,7 @@ pub struct ModuleBay {
         with = "::serde_with::rust::double_option",
         skip_serializing_if = "Option::is_none"
     )]
-    pub installed_module: Option<Option<Box<crate::models::BriefModule>>>,
+    pub installed_module: Option<Option<Box<crate::models::ModuleBayInstalledModule>>>,
     #[serde(
         rename = "owner",
         default,

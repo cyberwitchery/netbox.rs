@@ -3,6 +3,7 @@
 
 usage: normalize_schema.py <schema.json> <normalized.json>
 """
+import copy
 import json
 import re
 import sys
@@ -99,6 +100,42 @@ def open_choice_fields(schemas: dict) -> None:
                 else:
                     drop_integer_enums(choice["value"], allow_null=True)
 
+def correct_mistyped_properties(schemas: dict) -> None:
+    """correct properties whose schema doesn't match what netbox sends."""
+    # netbox trims the two modules of a bay to these fields, BriefModule requires others.
+    trimmed = [
+        ("module", "ModuleBayModule", "the module a module bay is part of", ["id", "url", "display"]),
+        (
+            "installed_module",
+            "ModuleBayInstalledModule",
+            "the module installed in a module bay",
+            ["id", "url", "display", "serial", "description"],
+        ),
+    ]
+    module = schemas["Module"]["properties"]
+    for prop, name, description, fields in trimmed:
+        schemas["ModuleBay"]["properties"][prop]["allOf"][0]["$ref"] = f"#/components/schemas/{name}"
+        schemas[name] = {
+            "type": "object",
+            "description": description,
+            "properties": {field: copy.deepcopy(module[field]) for field in fields},
+        }
+    # an rq job can have None in each of these.
+    task = schemas["BackgroundTask"]["properties"]
+    for field in [
+        "description",
+        "result",
+        "timeout",
+        "result_ttl",
+        "enqueued_at",
+        "started_at",
+        "ended_at",
+        "worker_name",
+        "position",
+        "last_heartbeat",
+    ]:
+        task[field]["nullable"] = True
+
 def collapse_string_one_of(obj: dict) -> None:
     # NetBox models blank-able fields (dns_name, color, email, url) as
     # oneOf [constrained string, empty string]. openapi-generator turns an
@@ -166,7 +203,9 @@ def main() -> None:
     src, dst = sys.argv[1], sys.argv[2]
     with open(src, "r", encoding="utf-8") as handle:
         data = json.load(handle)
-    open_choice_fields(data["components"]["schemas"])
+    schemas = data["components"]["schemas"]
+    correct_mistyped_properties(schemas)
+    open_choice_fields(schemas)
     normalize(data)
     with open(dst, "w", encoding="utf-8") as handle:
         json.dump(data, handle, ensure_ascii=True)

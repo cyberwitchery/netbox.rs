@@ -624,6 +624,8 @@ src/models/manufacturer_request.rs
 src/models/mod.rs
 src/models/module.rs
 src/models/module_bay.rs
+src/models/module_bay_installed_module.rs
+src/models/module_bay_module.rs
 src/models/module_bay_request.rs
 src/models/module_bay_template.rs
 src/models/module_bay_template_request.rs

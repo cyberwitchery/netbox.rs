@@ -15,6 +15,8 @@ this release captures the current state of the project. no prior published state
 
 ### openapi
 - regenerate bindings from netbox v4.7.8, whose schema is unchanged apart from the version
+- **breaking:** `ModuleBay.module` and `ModuleBay.installed_module` have types of their own, `ModuleBayModule` and `ModuleBayInstalledModule`, with the fields netbox sends. they could not be read as `BriefModule`: one bay that holds a module or sits in one failed the whole list call
+- **breaking:** `description`, `result`, `timeout`, `result_ttl`, `enqueued_at`, `started_at`, `ended_at`, `worker_name`, `position` and `last_heartbeat` of `BackgroundTask` are nullable. netbox sends null for some of them while a job is queued, which failed the whole list call
 
 ## [0.14.0] - 2026-12-28
 
