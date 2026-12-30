@@ -302,7 +302,7 @@ async fn run_smoke(client: &Client, created: &mut Created) -> Result<()> {
     );
 
     eprintln!("smoke: schema endpoint");
-    let schema = client.schema().schema(Some("json"), None).await?;
+    let schema = client.schema().schema(None, None).await?;
     assert!(schema.contains_key("openapi"), "schema missing openapi");
 
     eprintln!("smoke: users config endpoint");
@@ -514,6 +514,131 @@ async fn run_smoke(client: &Client, created: &mut Created) -> Result<()> {
     }
 
     Ok(())
+}
+
+/// creates an object and notes its path for the cleanup.
+async fn create(
+    client: &Client,
+    created: &mut Vec<String>,
+    path: &str,
+    body: Value,
+) -> Result<i64> {
+    let object = request_json(client, Method::POST, path, Some(&body)).await?;
+    let id = id_from(&object).unwrap_or_else(|| panic!("{path}: no id in {object}"));
+    created.push(format!("{path}{id}/"));
+    Ok(id)
+}
+
+async fn run_special_calls(client: &Client, created: &mut Vec<String>) -> Result<()> {
+    let name = &format!(
+        "codex-{}",
+        std::time::UNIX_EPOCH.elapsed().unwrap().as_secs()
+    );
+    let named = json!({"name": name, "slug": name});
+    let (dcim, circuits) = (client.dcim(), client.circuits());
+
+    eprintln!("smoke: cable traces");
+    let site = create(client, created, "dcim/sites/", named.clone()).await?;
+    let maker = create(client, created, "dcim/manufacturers/", named.clone()).await?;
+    let role = create(client, created, "dcim/device-roles/", named.clone()).await?;
+    let body = json!({"manufacturer": maker, "model": name, "slug": name});
+    let model = create(client, created, "dcim/device-types/", body).await?;
+    let body = json!({"name": name, "site": site, "role": role, "device_type": model});
+    let device = create(client, created, "dcim/devices/", body).await?;
+    let provider = create(client, created, "circuits/providers/", named.clone()).await?;
+    let kind = create(client, created, "circuits/circuit-types/", named).await?;
+    let body = json!({"cid": name, "provider": provider, "type": kind});
+    let circuit = create(client, created, "circuits/circuits/", body).await?;
+    let body = json!({
+        "circuit": circuit,
+        "term_side": "A",
+        "termination_type": "dcim.site",
+        "termination_id": site,
+    });
+    let termination = create(client, created, "circuits/circuit-terminations/", body).await?;
+    let port = json!({"device": device, "name": name, "type": "1000base-t"});
+    let interface = create(client, created, "dcim/interfaces/", port).await?;
+    let body = json!({
+        "a_terminations": [{"object_type": "dcim.interface", "object_id": interface}],
+        "b_terminations": [{"object_type": "circuits.circuittermination", "object_id": termination}],
+    });
+    let cable = create(client, created, "dcim/cables/", body).await?;
+
+    let trace = dcim.trace_interface(interface).await?;
+    assert_eq!(trace[0].near_ends[0]["id"], interface);
+    assert_eq!(trace[0].cable.as_ref().unwrap()["id"], cable);
+    assert_eq!(trace[0].far_ends[0]["id"], termination);
+
+    let port = json!({"device": device, "name": name});
+    let id = create(client, created, "dcim/console-ports/", port.clone()).await?;
+    assert!(dcim.trace_console_port(id).await?.is_empty());
+    let id = create(client, created, "dcim/console-server-ports/", port.clone()).await?;
+    assert!(dcim.trace_console_server_port(id).await?.is_empty());
+    let id = create(client, created, "dcim/power-ports/", port.clone()).await?;
+    assert!(dcim.trace_power_port(id).await?.is_empty());
+    let id = create(client, created, "dcim/power-outlets/", port).await?;
+    assert!(dcim.trace_power_outlet(id).await?.is_empty());
+    let body = json!({"site": site, "name": name});
+    let panel = create(client, created, "dcim/power-panels/", body).await?;
+    let body = json!({"power_panel": panel, "name": name});
+    let id = create(client, created, "dcim/power-feeds/", body).await?;
+    assert!(dcim.trace_power_feed(id).await?.is_empty());
+
+    eprintln!("smoke: circuit termination paths");
+    let paths = circuits.list_circuit_termination_paths(termination).await?;
+    assert_eq!(paths[0].path[1][0]["id"], cable);
+
+    eprintln!("smoke: rendered configs");
+    let body = json!({"name": name, "template_code": "hostname codex"});
+    let template = create(client, created, "extras/config-templates/", body).await?;
+    let text = client.extras().render_config_template(template).await?;
+    assert_eq!(text, "hostname codex");
+    let body = json!({"name": name, "site": site, "config_template": template});
+    let vm = create(client, created, "virtualization/virtual-machines/", body).await?;
+    let text = client.virtualization().render_vm_config(vm).await?;
+    assert_eq!(text, "hostname codex");
+
+    eprintln!("smoke: custom field choices");
+    let body = json!({"name": name, "extra_choices": [["a", "Alpha"], ["b", "Beta"]]});
+    let set = create(client, created, "extras/custom-field-choice-sets/", body).await?;
+    let query = QueryBuilder::new().search("beta");
+    let choices = client
+        .extras()
+        .list_custom_field_choices(set, Some(query))
+        .await?;
+    assert_eq!(choices.count, 1);
+    assert_eq!(choices.results[0].id, "b");
+
+    eprintln!("smoke: background task actions");
+    let body = json!({"name": name, "type": "local", "source_url": "file:///tmp"});
+    let source = create(client, created, "core/data-sources/", body).await?;
+    client.core().sync_data_source(source).await?;
+    let path = format!("core/jobs/?object_type=core.datasource&object_id={source}");
+    let jobs = get_page(client, &path, None).await?;
+    let task = jobs.results[0]["job_id"].as_str().unwrap();
+    client.core().enqueue_task(task).await?;
+    client.core().stop_task(task).await?;
+    client.core().delete_task(task).await?;
+
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore]
+async fn smoke_local_special_calls() {
+    let Some(client) = build_client() else {
+        eprintln!("NETBOX_TOKEN is not set; skipping smoke test");
+        return;
+    };
+
+    let mut created = Vec::new();
+    let result = run_special_calls(&client, &mut created).await;
+    for path in created.iter().rev() {
+        let _ = request_json(&client, Method::DELETE, path, None).await;
+    }
+    if let Err(err) = result {
+        panic!("smoke test failed: {err}");
+    }
 }
 
 #[tokio::test]

@@ -237,7 +237,11 @@ mod tests {
                 .path("/api/ipam/prefixes/42/available-ips/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().list_available_ips_in_prefix(42).await;
+        client
+            .ipam()
+            .list_available_ips_in_prefix(42)
+            .await
+            .unwrap();
         mock1.assert();
 
         let mock2 = server.mock(|when, then| {
@@ -246,7 +250,11 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({"description": "test"})];
-        let _ = client.ipam().allocate_ips_in_prefix(42, &body).await;
+        client
+            .ipam()
+            .allocate_ips_in_prefix(42, &body)
+            .await
+            .unwrap();
         mock2.assert();
 
         let mock3 = server.mock(|when, then| {
@@ -254,7 +262,11 @@ mod tests {
                 .path("/api/ipam/prefixes/42/available-prefixes/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().list_available_prefixes_in_prefix(42).await;
+        client
+            .ipam()
+            .list_available_prefixes_in_prefix(42)
+            .await
+            .unwrap();
         mock3.assert();
 
         let mock4 = server.mock(|when, then| {
@@ -263,7 +275,11 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({"prefix_length": 26})];
-        let _ = client.ipam().allocate_prefixes_in_prefix(42, &body).await;
+        client
+            .ipam()
+            .allocate_prefixes_in_prefix(42, &body)
+            .await
+            .unwrap();
         mock4.assert();
 
         let mock5 = server.mock(|when, then| {
@@ -271,7 +287,7 @@ mod tests {
                 .path("/api/ipam/ip-ranges/10/available-ips/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().list_available_ips_in_range(10).await;
+        client.ipam().list_available_ips_in_range(10).await.unwrap();
         mock5.assert();
 
         let mock6 = server.mock(|when, then| {
@@ -280,7 +296,11 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({})];
-        let _ = client.ipam().allocate_ips_in_range(10, &body).await;
+        client
+            .ipam()
+            .allocate_ips_in_range(10, &body)
+            .await
+            .unwrap();
         mock6.assert();
 
         let mock7 = server.mock(|when, then| {
@@ -288,7 +308,11 @@ mod tests {
                 .path("/api/ipam/vlan-groups/5/available-vlans/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().list_available_vlans_in_group(5).await;
+        client
+            .ipam()
+            .list_available_vlans_in_group(5)
+            .await
+            .unwrap();
         mock7.assert();
 
         let mock8 = server.mock(|when, then| {
@@ -297,7 +321,11 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({"name": "test-vlan"})];
-        let _ = client.ipam().allocate_vlans_in_group(5, &body).await;
+        client
+            .ipam()
+            .allocate_vlans_in_group(5, &body)
+            .await
+            .unwrap();
         mock8.assert();
 
         let mock9 = server.mock(|when, then| {
@@ -305,7 +333,7 @@ mod tests {
                 .path("/api/ipam/asn-ranges/3/available-asns/");
             then.status(200).json_body(json!([]));
         });
-        let _ = client.ipam().list_available_asns_in_range(3).await;
+        client.ipam().list_available_asns_in_range(3).await.unwrap();
         mock9.assert();
 
         let mock10 = server.mock(|when, then| {
@@ -314,7 +342,11 @@ mod tests {
             then.status(201).json_body(json!([]));
         });
         let body = vec![json!({})];
-        let _ = client.ipam().allocate_asns_in_range(3, &body).await;
+        client
+            .ipam()
+            .allocate_asns_in_range(3, &body)
+            .await
+            .unwrap();
         mock10.assert();
     }
 }

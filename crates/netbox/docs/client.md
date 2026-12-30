@@ -422,8 +422,10 @@ use netbox::{Client, ClientConfig};
 
 # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
-let trace = client.dcim().trace_interface(42).await?;
-println!("{:?}", trace);
+for segment in client.dcim().trace_interface(42).await? {
+    // the ends are lists of objects of one kind; without a cable, `cable` is `None`
+    println!("{:?} {:?} {:?}", segment.near_ends, segment.cable, segment.far_ends);
+}
 # Ok(())
 # }
 ```
@@ -443,8 +445,10 @@ let source = client.core().sync_data_source(1).await?;
 println!("{:?}", source);
 
 // manage background tasks
-let task = client.core().enqueue_task("abc123").await?;
-println!("{:?}", task);
+client.core().enqueue_task("abc123").await?;
+if !client.core().stop_task("abc123").await? {
+    println!("no worker has taken it");
+}
 # Ok(())
 # }
 ```

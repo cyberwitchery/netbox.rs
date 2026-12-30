@@ -20,6 +20,7 @@
 //! # let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
 //! // render a VM's configuration
 //! let config = client.virtualization().render_vm_config(42).await?;
+//! println!("{config}");
 //! # Ok(())
 //! # }
 //! ```
@@ -40,8 +41,12 @@ mod tests {
         let server = MockServer::start();
         let mock = server.mock(|when, then| {
             when.method(POST)
-                .path("/api/virtualization/virtual-machines/42/render-config/");
-            then.status(200).json_body(json!("hostname vm-01"));
+                .path("/api/virtualization/virtual-machines/42/render-config/")
+                .json_body(json!({}));
+            then.status(200).json_body(json!({
+                "configtemplate": {"id": 1, "name": "linux"},
+                "content": "hostname vm-01",
+            }));
         });
 
         let client = mock_client(&server);
@@ -79,11 +84,10 @@ impl VirtualizationApi {
 
     /// render a virtual machine's configuration.
     pub async fn render_vm_config(&self, id: i64) -> Result<String> {
-        self.client
-            .post(
-                &format!("virtualization/virtual-machines/{}/render-config/", id),
-                &(),
-            )
-            .await
+        crate::extras::render(
+            &self.client,
+            &format!("virtualization/virtual-machines/{}/render-config/", id),
+        )
+        .await
     }
 }

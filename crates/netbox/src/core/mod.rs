@@ -30,6 +30,7 @@
 use crate::Client;
 use crate::error::Result;
 use crate::resource::resources;
+use reqwest::StatusCode;
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -85,31 +86,35 @@ impl CoreApi {
     }
 
     /// enqueue a background task.
-    pub async fn enqueue_task(&self, id: &str) -> Result<BackgroundTask> {
+    pub async fn enqueue_task(&self, id: &str) -> Result<()> {
         self.client
-            .post(&format!("core/background-tasks/{}/enqueue/", id), &())
+            .post_for_status(&format!("core/background-tasks/{}/enqueue/", id), &())
             .await
+            .map(drop)
     }
 
-    /// stop a background task.
-    pub async fn stop_task(&self, id: &str) -> Result<BackgroundTask> {
+    /// stop a background task; `false` if no worker has taken it.
+    pub async fn stop_task(&self, id: &str) -> Result<bool> {
         self.client
-            .post(&format!("core/background-tasks/{}/stop/", id), &())
+            .post_for_status(&format!("core/background-tasks/{}/stop/", id), &())
             .await
+            .map(|status| status != StatusCode::NO_CONTENT)
     }
 
-    /// requeue a background task.
-    pub async fn requeue_task(&self, id: &str) -> Result<BackgroundTask> {
+    /// requeue a failed background task.
+    pub async fn requeue_task(&self, id: &str) -> Result<()> {
         self.client
-            .post(&format!("core/background-tasks/{}/requeue/", id), &())
+            .post_for_status(&format!("core/background-tasks/{}/requeue/", id), &())
             .await
+            .map(drop)
     }
 
     /// delete a background task.
-    pub async fn delete_task(&self, id: &str) -> Result<BackgroundTask> {
+    pub async fn delete_task(&self, id: &str) -> Result<()> {
         self.client
-            .post(&format!("core/background-tasks/{}/delete/", id), &())
+            .post_for_status(&format!("core/background-tasks/{}/delete/", id), &())
             .await
+            .map(drop)
     }
 
     /// sync a data source.
@@ -123,6 +128,7 @@ impl CoreApi {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Error;
     use crate::test_support::{assert_path, mock_client, test_client};
     use httpmock::prelude::*;
     use serde_json::json;
@@ -191,41 +197,47 @@ mod tests {
 
     #[cfg_attr(miri, ignore)]
     #[tokio::test]
-    async fn task_actions_use_expected_paths() {
+    async fn task_actions_answer_without_a_body() {
         let server = MockServer::start();
-        let client = mock_client(&server);
+        for (action, status) in [
+            ("abc123/enqueue", 200),
+            ("xyz/requeue", 200),
+            ("del-me/delete", 200),
+            ("running/stop", 200),
+            ("queued/stop", 204),
+        ] {
+            server.mock(|when, then| {
+                when.method(POST)
+                    .path(format!("/api/core/background-tasks/{action}/"));
+                then.status(status);
+            });
+        }
 
-        let enqueue_mock = server.mock(|when, then| {
+        let core = mock_client(&server).core();
+        core.enqueue_task("abc123").await.unwrap();
+        core.requeue_task("xyz").await.unwrap();
+        core.delete_task("del-me").await.unwrap();
+        assert!(core.stop_task("running").await.unwrap());
+        assert!(!core.stop_task("queued").await.unwrap());
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn failed_task_action_is_an_error_and_not_repeated() {
+        let server = MockServer::start();
+        let mock = server.mock(|when, then| {
             when.method(POST)
                 .path("/api/core/background-tasks/abc123/enqueue/");
-            then.status(200).json_body(json!({}));
+            then.status(503);
         });
-        let _ = client.core().enqueue_task("abc123").await;
-        enqueue_mock.assert();
 
-        let stop_mock = server.mock(|when, then| {
-            when.method(POST)
-                .path("/api/core/background-tasks/task-id/stop/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.core().stop_task("task-id").await;
-        stop_mock.assert();
-
-        let requeue_mock = server.mock(|when, then| {
-            when.method(POST)
-                .path("/api/core/background-tasks/xyz/requeue/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.core().requeue_task("xyz").await;
-        requeue_mock.assert();
-
-        let delete_mock = server.mock(|when, then| {
-            when.method(POST)
-                .path("/api/core/background-tasks/del-me/delete/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.core().delete_task("del-me").await;
-        delete_mock.assert();
+        let err = mock_client(&server)
+            .core()
+            .enqueue_task("abc123")
+            .await
+            .unwrap_err();
+        assert!(matches!(err, Error::ApiError { status: 503, .. }));
+        mock.assert();
     }
 
     #[cfg_attr(miri, ignore)]
@@ -234,11 +246,21 @@ mod tests {
         let server = MockServer::start();
         let mock = server.mock(|when, then| {
             when.method(POST).path("/api/core/data-sources/7/sync/");
-            then.status(200).json_body(json!({}));
+            then.status(200).json_body(json!({
+                "id": 7,
+                "name": "templates",
+                "type": {"value": "git", "label": "Git"},
+                "source_url": "https://git.example.com/templates.git",
+                "status": {"value": "queued", "label": "Queued"},
+            }));
         });
 
-        let client = mock_client(&server);
-        let _ = client.core().sync_data_source(7).await;
+        let source = mock_client(&server)
+            .core()
+            .sync_data_source(7)
+            .await
+            .unwrap();
+        assert_eq!(source.name, "templates");
         mock.assert();
     }
 }

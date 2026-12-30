@@ -388,6 +388,19 @@ impl Client {
         self.request(Method::POST, path, Some(body)).await
     }
 
+    /// make a post request and return the status, ignoring the body of the response
+    pub(crate) async fn post_for_status<B>(&self, path: &str, body: &B) -> Result<StatusCode>
+    where
+        B: Serialize + ?Sized,
+    {
+        self.retry_loop(Method::POST, path, false, |_attempt| async move {
+            let url = self.build_api_url(path)?;
+            self.send_for_status(&Method::POST, path, self.http_client.post(url).json(body))
+                .await
+        })
+        .await
+    }
+
     /// make a put request to the api
     pub(crate) async fn put<T, B>(&self, path: &str, body: &B) -> Result<T>
     where
@@ -410,9 +423,11 @@ impl Client {
     pub(crate) async fn delete(&self, path: &str) -> Result<()> {
         self.retry_loop(Method::DELETE, path, false, |_attempt| async move {
             let url = self.build_api_url(path)?;
-            self.delete_inner(path, self.http_client.delete(url)).await
+            self.send_for_status(&Method::DELETE, path, self.http_client.delete(url))
+                .await
         })
         .await
+        .map(drop)
     }
 
     /// make a delete request with a json body
@@ -422,17 +437,27 @@ impl Client {
     {
         self.retry_loop(Method::DELETE, path, false, |_attempt| async move {
             let url = self.build_api_url(path)?;
-            self.delete_inner(path, self.http_client.delete(url).json(body))
-                .await
+            self.send_for_status(
+                &Method::DELETE,
+                path,
+                self.http_client.delete(url).json(body),
+            )
+            .await
         })
         .await
+        .map(drop)
     }
 
     #[cfg_attr(not(feature = "tracing"), allow(unused_variables))]
-    async fn delete_inner(&self, path: &str, request: reqwest::RequestBuilder) -> Result<()> {
+    async fn send_for_status(
+        &self,
+        method: &Method,
+        path: &str,
+        request: reqwest::RequestBuilder,
+    ) -> Result<StatusCode> {
         #[cfg(feature = "tracing")]
         tracing::debug!(
-            method = %Method::DELETE,
+            method = %method,
             path,
             timeout_ms = self.config.timeout.as_millis() as u64,
             verify_ssl = self.config.verify_ssl,
@@ -440,11 +465,11 @@ impl Client {
         );
         #[cfg(feature = "tracing")]
         let started = Instant::now();
-        let result = self.execute_request(&Method::DELETE, path, request).await;
+        let result = self.execute_request(method, path, request).await;
         #[cfg(feature = "tracing")]
         if let Err(ref err) = result {
             tracing::warn!(
-                method = %Method::DELETE,
+                method = %method,
                 path,
                 duration_ms = started.elapsed().as_millis() as u64,
                 error = %err,
@@ -454,17 +479,17 @@ impl Client {
         let response = result?;
         #[cfg(feature = "tracing")]
         tracing::debug!(
-            method = %Method::DELETE,
+            method = %method,
             path,
             status = response.status().as_u16(),
             duration_ms = started.elapsed().as_millis() as u64,
             "received response"
         );
 
-        if response.status().is_success() || response.status() == StatusCode::NO_CONTENT {
-            Ok(())
+        let status = response.status();
+        if status.is_success() {
+            Ok(status)
         } else {
-            let status = response.status();
             let body = response.text().await.unwrap_or_default();
             Err(Error::from_response(status, body))
         }

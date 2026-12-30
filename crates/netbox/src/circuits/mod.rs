@@ -19,12 +19,15 @@
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! # let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
 //! // get paths for a circuit termination
-//! let paths = client.circuits().list_circuit_termination_paths(10).await?;
+//! for path in client.circuits().list_circuit_termination_paths(10).await? {
+//!     println!("{}: complete {}", path.id, path.is_complete);
+//! }
 //! # Ok(())
 //! # }
 //! ```
 
 use crate::Client;
+use crate::dcim::CablePath;
 use crate::error::Result;
 use crate::resource::resources;
 
@@ -36,28 +39,40 @@ mod tests {
 
     #[cfg_attr(miri, ignore)]
     #[tokio::test]
-    async fn path_endpoints_use_expected_paths() {
+    async fn path_endpoints_return_cable_paths() {
+        let body = json!([{
+            "id": 2,
+            "path": [
+                [{"id": 2, "display": "GigabitEthernet0/0/1"}],
+                [{"id": 21, "display": "#21"}],
+                [{"id": 23, "display": "1002840283: Termination Z"}],
+            ],
+            "is_active": true,
+            "is_complete": false,
+            "is_split": false,
+        }]);
         let server = MockServer::start();
-        let client = mock_client(&server);
+        for termination in ["circuit-terminations/42", "virtual-circuit-terminations/10"] {
+            server.mock(|when, then| {
+                when.method(GET)
+                    .path(format!("/api/circuits/{termination}/paths/"));
+                then.status(200).json_body(body.clone());
+            });
+        }
 
-        let mock1 = server.mock(|when, then| {
-            when.method(GET)
-                .path("/api/circuits/circuit-terminations/42/paths/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.circuits().list_circuit_termination_paths(42).await;
-        mock1.assert();
-
-        let mock2 = server.mock(|when, then| {
-            when.method(GET)
-                .path("/api/circuits/virtual-circuit-terminations/10/paths/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client
-            .circuits()
-            .list_virtual_circuit_termination_paths(10)
-            .await;
-        mock2.assert();
+        let circuits = mock_client(&server).circuits();
+        for paths in [
+            circuits.list_circuit_termination_paths(42).await.unwrap(),
+            circuits
+                .list_virtual_circuit_termination_paths(10)
+                .await
+                .unwrap(),
+        ] {
+            assert_eq!(paths[0].path[1][0]["display"], "#21");
+            assert!(paths[0].is_active);
+            assert!(!paths[0].is_complete);
+            assert_eq!(serde_json::to_value(&paths).unwrap(), body);
+        }
     }
 }
 
@@ -89,17 +104,14 @@ impl CircuitsApi {
     }
 
     /// get paths for a circuit termination.
-    pub async fn list_circuit_termination_paths(&self, id: i64) -> Result<CircuitTermination> {
+    pub async fn list_circuit_termination_paths(&self, id: i64) -> Result<Vec<CablePath>> {
         self.client
             .get(&format!("circuits/circuit-terminations/{}/paths/", id))
             .await
     }
 
     /// get paths for a virtual circuit termination.
-    pub async fn list_virtual_circuit_termination_paths(
-        &self,
-        id: i64,
-    ) -> Result<VirtualCircuitTermination> {
+    pub async fn list_virtual_circuit_termination_paths(&self, id: i64) -> Result<Vec<CablePath>> {
         self.client
             .get(&format!(
                 "circuits/virtual-circuit-terminations/{}/paths/",
