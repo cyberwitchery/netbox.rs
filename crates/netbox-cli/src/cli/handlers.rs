@@ -1,5 +1,5 @@
 use reqwest::Method;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use super::commands::{
     AvailabilityAction, BranchAction, ConfigAction, DashboardAction, NamedLookupAction, TaskAction,
@@ -168,7 +168,7 @@ pub(crate) async fn handle_sync_action(
         print_dry_run(Method::POST, path, None, None)?;
     } else {
         let response =
-            request_raw_with_context(client, Method::POST, path, Some(&Value::Null)).await?;
+            request_raw_with_context(client, Method::POST, path, Some(&json!({}))).await?;
         print_output(&response, output)?;
     }
     Ok(())
@@ -287,7 +287,6 @@ mod tests {
     use super::*;
     use crate::cli::commands::JsonInput;
     use crate::cli::test_util::*;
-    use serde_json::{Value, json};
 
     #[tokio::test]
     async fn handle_dashboard_action_paths() {
@@ -404,6 +403,7 @@ mod tests {
         let calls = client.calls();
         assert_eq!(calls[0].method, Method::POST);
         assert_eq!(calls[0].path, "core/data-sources/7/sync/");
+        assert_eq!(calls[0].body, Some(json!({})));
     }
 
     #[tokio::test]

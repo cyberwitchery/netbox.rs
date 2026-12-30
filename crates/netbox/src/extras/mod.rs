@@ -23,13 +23,25 @@
 //!
 //! // render a config template
 //! let output = client.extras().render_config_template(5).await?;
+//! println!("{output}");
 //! # Ok(())
 //! # }
 //! ```
 
-use crate::Client;
 use crate::error::Result;
 use crate::resource::resources;
+use crate::{Client, Page, QueryBuilder};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+
+/// one choice of a custom field choice set.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CustomFieldChoice {
+    /// the value stored in the custom field.
+    pub id: String,
+    /// the label shown for it.
+    pub display: String,
+}
 
 /// dashboard model.
 pub type Dashboard = crate::models::Dashboard;
@@ -118,9 +130,11 @@ impl ExtrasApi {
 
     /// render a config template.
     pub async fn render_config_template(&self, id: i64) -> Result<String> {
-        self.client
-            .post(&format!("extras/config-templates/{}/render/", id), &())
-            .await
+        render(
+            &self.client,
+            &format!("extras/config-templates/{}/render/", id),
+        )
+        .await
     }
 
     /// sync an export template from its data source.
@@ -130,12 +144,32 @@ impl ExtrasApi {
             .await
     }
 
-    /// get choices for a custom field choice set.
-    pub async fn list_custom_field_choices(&self, id: i64) -> Result<CustomFieldChoiceSet> {
+    /// get a page of choices for a custom field choice set.
+    ///
+    /// `q` searches ids and labels, `limit` and `offset` select the page.
+    pub async fn list_custom_field_choices(
+        &self,
+        id: i64,
+        query: Option<QueryBuilder>,
+    ) -> Result<Page<CustomFieldChoice>> {
         self.client
-            .get(&format!("extras/custom-field-choice-sets/{}/choices/", id))
+            .get_with_params(
+                &format!("extras/custom-field-choice-sets/{}/choices/", id),
+                &query.unwrap_or_default(),
+            )
             .await
     }
+}
+
+/// render the config behind `path` and return its text.
+pub(crate) async fn render(client: &Client, path: &str) -> Result<String> {
+    #[derive(Deserialize)]
+    struct RenderedConfig {
+        content: String,
+    }
+
+    let rendered: RenderedConfig = client.post(path, &json!({})).await?;
+    Ok(rendered.content)
 }
 
 #[cfg(test)]
@@ -187,31 +221,46 @@ mod tests {
         let mock1 = server.mock(|when, then| {
             when.method(POST)
                 .path("/api/extras/config-contexts/5/sync/");
-            then.status(200).json_body(json!({}));
+            then.status(200)
+                .json_body(json!({"id": 5, "name": "ntp", "data": {"ntp": "10.0.0.1"}}));
         });
-        let _ = client.extras().sync_config_context(5).await;
+        let context = client.extras().sync_config_context(5).await.unwrap();
+        assert_eq!(context.name, "ntp");
         mock1.assert();
 
         let mock2 = server.mock(|when, then| {
             when.method(POST)
                 .path("/api/extras/config-context-profiles/3/sync/");
-            then.status(200).json_body(json!({}));
+            then.status(200)
+                .json_body(json!({"id": 3, "name": "servers"}));
         });
-        let _ = client.extras().sync_config_context_profile(3).await;
+        let profile = client
+            .extras()
+            .sync_config_context_profile(3)
+            .await
+            .unwrap();
+        assert_eq!(profile.name, "servers");
         mock2.assert();
 
         let mock3 = server.mock(|when, then| {
             when.method(POST)
                 .path("/api/extras/config-templates/2/sync/");
-            then.status(200).json_body(json!({}));
+            then.status(200).json_body(
+                json!({"id": 2, "name": "switch", "template_code": "hostname {{ name }}"}),
+            );
         });
-        let _ = client.extras().sync_config_template(2).await;
+        let template = client.extras().sync_config_template(2).await.unwrap();
+        assert_eq!(template.template_code, "hostname {{ name }}");
         mock3.assert();
 
         let mock4 = server.mock(|when, then| {
             when.method(POST)
-                .path("/api/extras/config-templates/2/render/");
-            then.status(200).json_body(json!("hostname switch-01"));
+                .path("/api/extras/config-templates/2/render/")
+                .json_body(json!({}));
+            then.status(200).json_body(json!({
+                "configtemplate": {"id": 2, "name": "switch"},
+                "content": "hostname switch-01",
+            }));
         });
         let result = client.extras().render_config_template(2).await;
         assert_eq!(result.unwrap(), "hostname switch-01");
@@ -220,17 +269,38 @@ mod tests {
         let mock5 = server.mock(|when, then| {
             when.method(POST)
                 .path("/api/extras/export-templates/4/sync/");
-            then.status(200).json_body(json!({}));
+            then.status(200).json_body(json!({
+                "id": 4,
+                "object_types": ["dcim.site"],
+                "name": "sites",
+                "template_code": "{{ queryset }}",
+            }));
         });
-        let _ = client.extras().sync_export_template(4).await;
+        let template = client.extras().sync_export_template(4).await.unwrap();
+        assert_eq!(template.object_types, ["dcim.site"]);
         mock5.assert();
 
         let mock6 = server.mock(|when, then| {
             when.method(GET)
-                .path("/api/extras/custom-field-choice-sets/1/choices/");
-            then.status(200).json_body(json!({}));
+                .path("/api/extras/custom-field-choice-sets/1/choices/")
+                .query_param("q", "vlan")
+                .query_param("offset", "50");
+            then.status(200).json_body(json!({
+                "count": 52,
+                "next": null,
+                "previous": "http://localhost:8000/api/extras/custom-field-choice-sets/1/choices/?limit=50&q=vlan",
+                "results": [{"id": "vlan51", "display": "VLAN 51"}, {"id": "vlan52", "display": "VLAN 52"}],
+            }));
         });
-        let _ = client.extras().list_custom_field_choices(1).await;
+        let query = QueryBuilder::new().search("vlan").offset(50);
+        let choices = client
+            .extras()
+            .list_custom_field_choices(1, Some(query))
+            .await
+            .unwrap();
+        assert_eq!(choices.count, 52);
+        assert_eq!(choices.results[0].id, "vlan51");
+        assert_eq!(choices.results[1].display, "VLAN 52");
         mock6.assert();
     }
 }

@@ -125,7 +125,7 @@ pub(crate) enum Commands {
     Status,
     /// fetch OpenAPI schema
     Schema {
-        /// schema format (json, yaml)
+        /// schema format (json); `--output yaml` prints it as yaml
         #[arg(long)]
         format: Option<String>,
         /// schema language

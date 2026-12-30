@@ -6,9 +6,12 @@ this release captures the current state of the project. no prior published state
 
 ### client
 - every collection of netbox 4.7 has a typed accessor. new are cooling sources, feeds, intakes and outflows, intake and outflow templates and module bay types (`dcim`), and owners and owner groups (`users`)
+- **breaking:** the six cable traces return a list of `TraceSegment`, `list_circuit_termination_paths` and `list_virtual_circuit_termination_paths` a list of `CablePath`, and `enqueue_task`, `requeue_task` and `delete_task` nothing. `stop_task` returns whether a worker was told to stop the task, and `list_custom_field_choices` takes a query and returns a page of `CustomFieldChoice`. none of these calls could succeed before, as netbox answers with something else than they expected
+- `render_config_template`, `render_vm_config` and `schema` without a format return what they promise; they always failed
 
 ### cli
 - the same collections are resources: `dcim cooling-sources`, `dcim module-bay-types`, `users owners` and the others are listed by `resources`
+- `virtualization render-vm-config` and `schema` without `--format` work; they always failed
 
 ### ci
 - bump pinned netbox container from v4.7.7 to v4.7.8 (refs #147)

@@ -22,8 +22,7 @@ pub type Schema = HashMap<String, Value>;
 
 #[derive(Serialize)]
 struct SchemaQuery<'a> {
-    #[serde(rename = "format", skip_serializing_if = "Option::is_none")]
-    r#format: Option<&'a str>,
+    r#format: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     lang: Option<&'a str>,
 }
@@ -39,9 +38,12 @@ impl SchemaApi {
         Self { client }
     }
 
-    /// fetch the openapi schema.
+    /// fetch the openapi schema. `format` defaults to `json`, the only one that can be decoded.
     pub async fn schema(&self, r#format: Option<&str>, lang: Option<&str>) -> Result<Schema> {
-        let query = SchemaQuery { r#format, lang };
+        let query = SchemaQuery {
+            r#format: r#format.unwrap_or("json"),
+            lang,
+        };
         self.client.get_with_params("schema/", &query).await
     }
 }
@@ -69,7 +71,9 @@ mod tests {
             then.status(200).json_body(response);
         });
 
-        let schema = api.schema(Some("json"), None).await.unwrap();
-        assert_eq!(schema.get("openapi").and_then(Value::as_str), Some("3.0.0"));
+        for format in [Some("json"), None] {
+            let schema = api.schema(format, None).await.unwrap();
+            assert_eq!(schema.get("openapi").and_then(Value::as_str), Some("3.0.0"));
+        }
     }
 }

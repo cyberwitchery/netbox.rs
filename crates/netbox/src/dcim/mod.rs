@@ -19,7 +19,9 @@
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! # let client = Client::new(ClientConfig::new("https://netbox.example.com", "token"))?;
 //! // trace an interface's cable path
-//! let path = client.dcim().trace_interface(99).await?;
+//! for segment in client.dcim().trace_interface(99).await? {
+//!     println!("{} -> {}", segment.near_ends[0]["display"], segment.far_ends.len());
+//! }
 //! # Ok(())
 //! # }
 //! ```
@@ -27,12 +29,55 @@
 use crate::Client;
 use crate::error::Result;
 use crate::resource::resources;
-use serde::Serialize;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde_json::{Value, json};
 
 /// device model with config context.
 pub type Device = crate::models::Device;
 /// connected device model.
 pub type ConnectedDevice = crate::models::Device;
+
+/// one segment of a cable trace, on the wire a list of its three parts.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct TraceSegment {
+    /// the objects the segment starts at, all of one kind.
+    pub near_ends: Vec<Value>,
+    /// the cable or wireless link, if there is one.
+    #[serde(deserialize_with = "none_if_empty")]
+    pub cable: Option<Value>,
+    /// the objects the segment ends at, all of one kind; empty at an open end.
+    pub far_ends: Vec<Value>,
+}
+
+fn none_if_empty<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Option<Value>, D::Error> {
+    let value = Option::<Value>::deserialize(deserializer)?;
+    Ok(value.filter(|value| *value != json!([])))
+}
+
+impl Serialize for TraceSegment {
+    fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
+        let none = json!([]);
+        let cable = self.cable.as_ref().unwrap_or(&none);
+        (&self.near_ends, cable, &self.far_ends).serialize(serializer)
+    }
+}
+
+/// a cable path through a port or circuit termination.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CablePath {
+    /// id of the path.
+    pub id: i64,
+    /// the objects along the path, each step a list of objects of one kind.
+    pub path: Vec<Vec<Value>>,
+    /// whether every link on the path is connected.
+    pub is_active: bool,
+    /// whether the path reaches an endpoint.
+    pub is_complete: bool,
+    /// whether the path diverges across several links.
+    pub is_split: bool,
+}
 
 resources! {
     DcimApi(models) {
@@ -126,42 +171,42 @@ impl DcimApi {
     }
 
     /// trace an interface's cable path.
-    pub async fn trace_interface(&self, id: i64) -> Result<Interface> {
+    pub async fn trace_interface(&self, id: i64) -> Result<Vec<TraceSegment>> {
         self.client
             .get(&format!("dcim/interfaces/{}/trace/", id))
             .await
     }
 
     /// trace a console port's cable path.
-    pub async fn trace_console_port(&self, id: i64) -> Result<ConsolePort> {
+    pub async fn trace_console_port(&self, id: i64) -> Result<Vec<TraceSegment>> {
         self.client
             .get(&format!("dcim/console-ports/{}/trace/", id))
             .await
     }
 
     /// trace a console server port's cable path.
-    pub async fn trace_console_server_port(&self, id: i64) -> Result<ConsoleServerPort> {
+    pub async fn trace_console_server_port(&self, id: i64) -> Result<Vec<TraceSegment>> {
         self.client
             .get(&format!("dcim/console-server-ports/{}/trace/", id))
             .await
     }
 
     /// trace a power port's cable path.
-    pub async fn trace_power_port(&self, id: i64) -> Result<PowerPort> {
+    pub async fn trace_power_port(&self, id: i64) -> Result<Vec<TraceSegment>> {
         self.client
             .get(&format!("dcim/power-ports/{}/trace/", id))
             .await
     }
 
     /// trace a power outlet's cable path.
-    pub async fn trace_power_outlet(&self, id: i64) -> Result<PowerOutlet> {
+    pub async fn trace_power_outlet(&self, id: i64) -> Result<Vec<TraceSegment>> {
         self.client
             .get(&format!("dcim/power-outlets/{}/trace/", id))
             .await
     }
 
     /// trace a power feed's cable path.
-    pub async fn trace_power_feed(&self, id: i64) -> Result<PowerFeed> {
+    pub async fn trace_power_feed(&self, id: i64) -> Result<Vec<TraceSegment>> {
         self.client
             .get(&format!("dcim/power-feeds/{}/trace/", id))
             .await
@@ -331,51 +376,61 @@ mod tests {
 
     #[cfg_attr(miri, ignore)]
     #[tokio::test]
-    async fn trace_endpoints_use_expected_paths() {
+    async fn trace_endpoints_return_segments() {
+        let body = json!([
+            [
+                [{"id": 1, "display": "GigabitEthernet0/0/0"}],
+                {"id": 7, "url": "http://localhost:8000/api/dcim/cables/7/", "status": "connected"},
+                [{"id": 1, "display": "KKDG4923: Termination Z"}],
+            ],
+            [
+                [{"id": 48, "display": "KKDG4923: Termination A"}],
+                [],
+                [{"id": 1, "display": "Level3 MPLS"}],
+            ],
+        ]);
         let server = MockServer::start();
-        let client = mock_client(&server);
+        for port in [
+            "interfaces/1",
+            "console-ports/2",
+            "console-server-ports/3",
+            "power-ports/4",
+            "power-outlets/5",
+            "power-feeds/6",
+        ] {
+            server.mock(|when, then| {
+                when.method(GET).path(format!("/api/dcim/{port}/trace/"));
+                then.status(200).json_body(body.clone());
+            });
+        }
 
-        let mock1 = server.mock(|when, then| {
-            when.method(GET).path("/api/dcim/interfaces/42/trace/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.dcim().trace_interface(42).await;
-        mock1.assert();
+        let dcim = mock_client(&server).dcim();
+        for trace in [
+            dcim.trace_interface(1).await.unwrap(),
+            dcim.trace_console_port(2).await.unwrap(),
+            dcim.trace_console_server_port(3).await.unwrap(),
+            dcim.trace_power_port(4).await.unwrap(),
+            dcim.trace_power_outlet(5).await.unwrap(),
+            dcim.trace_power_feed(6).await.unwrap(),
+        ] {
+            assert_eq!(trace[0].near_ends[0]["display"], "GigabitEthernet0/0/0");
+            assert_eq!(trace[0].cable.as_ref().unwrap()["id"], 7);
+            assert_eq!(trace[1].cable, None);
+            assert_eq!(trace[1].far_ends[0]["display"], "Level3 MPLS");
+            assert_eq!(serde_json::to_value(&trace).unwrap(), body);
+        }
+    }
 
-        let mock2 = server.mock(|when, then| {
-            when.method(GET).path("/api/dcim/console-ports/5/trace/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.dcim().trace_console_port(5).await;
-        mock2.assert();
-
-        let mock3 = server.mock(|when, then| {
-            when.method(GET)
-                .path("/api/dcim/console-server-ports/3/trace/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.dcim().trace_console_server_port(3).await;
-        mock3.assert();
-
-        let mock4 = server.mock(|when, then| {
-            when.method(GET).path("/api/dcim/power-ports/7/trace/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.dcim().trace_power_port(7).await;
-        mock4.assert();
-
-        let mock5 = server.mock(|when, then| {
-            when.method(GET).path("/api/dcim/power-outlets/2/trace/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.dcim().trace_power_outlet(2).await;
-        mock5.assert();
-
-        let mock6 = server.mock(|when, then| {
-            when.method(GET).path("/api/dcim/power-feeds/9/trace/");
-            then.status(200).json_body(json!({}));
-        });
-        let _ = client.dcim().trace_power_feed(9).await;
-        mock6.assert();
+    #[test]
+    fn trace_segment_without_a_cable() {
+        for cable in [json!([]), Value::Null] {
+            let segment: TraceSegment =
+                serde_json::from_value(json!([[{"id": 1}], cable, []])).unwrap();
+            assert_eq!(segment.cable, None);
+            assert_eq!(
+                serde_json::to_value(&segment).unwrap(),
+                json!([[{"id": 1}], [], []])
+            );
+        }
     }
 }

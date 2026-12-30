@@ -389,7 +389,8 @@ mod tests {
     #[tokio::test]
     async fn commands_send_their_requests_and_writes_honour_dry_run() {
         let body = Some(json!({"name": "x"}));
-        let empty = Some(Value::Null);
+        let empty = Some(json!({}));
+        let null = Some(Value::Null);
         let cases = vec![
             (
                 "extras get-dashboard",
@@ -534,25 +535,25 @@ mod tests {
                 "core enqueue-task abc",
                 Method::POST,
                 "core/background-tasks/abc/enqueue/",
-                empty.clone(),
+                null.clone(),
             ),
             (
                 "core stop-task abc",
                 Method::POST,
                 "core/background-tasks/abc/stop/",
-                empty.clone(),
+                null.clone(),
             ),
             (
                 "core requeue-task abc",
                 Method::POST,
                 "core/background-tasks/abc/requeue/",
-                empty.clone(),
+                null.clone(),
             ),
             (
                 "core delete-task abc",
                 Method::POST,
                 "core/background-tasks/abc/delete/",
-                empty.clone(),
+                null.clone(),
             ),
             (
                 "core sync-data-source 3",
